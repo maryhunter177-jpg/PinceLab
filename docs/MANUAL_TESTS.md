@@ -1,0 +1,66 @@
+# Testes manuais em Windows x64
+
+Todas as verificações abaixo estão **PENDENTE-MANUAL**. Use o aplicativo instalado para testar o WebView2. O navegador de desenvolvimento e a entrada sintética servem para comparação e devem ter resultados separados.
+
+## Registro de cada execução
+
+Registre data, versão do aplicativo, commit, origem e SHA-256 do instalador, versão do Windows e do WebView2, GPU, modelo da mesa e da caneta, versão do driver, conexão, configuração do Windows Ink, resolução, escala e frequência de cada monitor. Indique o código do teste, o resultado observado, os passos para repetir qualquer falha e o caminho das evidências.
+
+Use desenhos de teste. Os registros podem conter coordenadas e horários que permitem reconstruir gestos. Guarde os arquivos localmente e revise o conteúdo antes de compartilhá-los.
+
+## Diagnóstico da caneta
+
+Execute em uma Wacom e em pelo menos uma Huion ou XP-Pen. Registre cada combinação separadamente. Se um recurso físico estiver ausente, anote a limitação e mantenha o teste pendente até usar um modelo compatível.
+
+| ID e estado | Procedimento | Resultado esperado |
+| --- | --- | --- |
+| C1 · PENDENTE-MANUAL | Ative Windows Ink no perfil do aplicativo no driver. Reabra o programa. Passe a ponta sobre a área de teste e desenhe cinco linhas, aumentando aos poucos da pressão leve à máxima confortável e voltando. Repita com o mouse. | O tipo é `pen` durante o desenho com caneta. A pressão varia entre 0 e 1 e a largura acompanha a força. Não há tinta só por aproximação. O mouse desenha com pressão 1. |
+| C2 · PENDENTE-MANUAL | Incline a caneta nos dois sentidos de cada eixo. Gire a ponta se houver suporte. Pressione os botões laterais um de cada vez e inverta a caneta sobre um traço. | Os eixos respondem e mudam de sinal. A rotação varia em modelos compatíveis. Os botões são identificados e voltam ao estado de repouso. A ponta invertida é reconhecida como borracha e apaga o traço. |
+| C3 · PENDENTE-MANUAL | Faça dez círculos rápidos, dez zigue-zagues e pontos isolados. Mude a direção junto às bordas. Em tela sensível ao toque, encoste um dedo enquanto desenha com a caneta. | Sem atalhos retos nas curvas, duplicação de amostras por duas fontes de movimento, saltos nas pontas, linhas ligando gestos separados ou marcas do dedo durante o traço. |
+| C4 · PENDENTE-MANUAL | Toque, mantenha a ponta parada por dois segundos e arraste. Repita levantando rapidamente. Filme o contato e a tela juntos se perceber atraso. | A marca começa no contato. Nenhum círculo de espera, menu de contexto ou bloqueio do primeiro movimento. |
+| C5 · PENDENTE-MANUAL | Durante um traço, pressione Alt+Tab, levante a ponta fora da janela e volte. Repita saindo da área e soltando a ponta. Em outra tentativa, desconecte a mesa durante o movimento, reconecte e desenhe em outro canto. | A operação interrompida termina ou é cancelada. O cursor solto não pinta. Um novo gesto começa no local correto e não se liga ao ponto anterior. |
+| C6 · PENDENTE-MANUAL | Configure dois monitores em 100% e 150% ou 200%. Mapeie a mesa para o primeiro, desenhe em cada canto e no centro, mova a janela para o segundo e refaça o mapeamento. Redimensione e volte ao primeiro monitor. | Ponta, cursor e traço se alinham nos dois monitores. Traços anteriores permanecem visíveis ao restaurar o tamanho da janela. Os controles continuam legíveis e acessíveis. |
+| C7 · PENDENTE-MANUAL | Desative Windows Ink no driver, reabra o aplicativo e repita C1. Registre o tipo e a pressão detectados. Restaure a configuração original e execute C1 de novo. | Se os dados de caneta deixarem de chegar, o diagnóstico orienta a ativar Windows Ink ou o adaptador WinTab, quando disponível, preserva a pressão. A ausência de WinTab não impede a abertura. |
+
+Se C1 falhar, confirme primeiro a variação de pressão no painel do fabricante. Repita com Windows Ink habilitado no perfil correto e compare os registros do WebView2 e do navegador. Registre uma falha reproduzível de hardware para a decisão sobre WinTab prevista na seção 2 da especificação.
+
+## Registro, pressão e latência
+
+1. **L1 · PENDENTE-MANUAL.** Abra uma sessão nova, desenhe por 30 segundos com pressão variável e exporte o registro. Faça outro gesto e exporte novamente. Em Downloads, confira dois arquivos `diagnostico-caneta-*.json` distintos. O primeiro deve permanecer intacto. Repita em um perfil de teste cujo caminho tenha acentos e espaços.
+2. **L2 · PENDENTE-MANUAL.** No PowerShell, substitua o caminho abaixo pelo do primeiro arquivo. Confirme que o JSON abre, compare a pressão, a inclinação e os botões com o observado em C1 e C2 e confira uma sequência de início, movimento e fim. Repita para o segundo arquivo e identifique o gesto novo.
+
+   ```powershell
+   $arquivo = 'D:\Perfil de teste\João\Downloads\diagnostico-caneta-123-0.json'
+   Get-FileHash -LiteralPath $arquivo -Algorithm SHA256
+   $registro = Get-Content -LiteralPath $arquivo -Encoding UTF8 -Raw | ConvertFrom-Json
+   $registro | Select-Object schema, version, total, strokes, droppedSamples, workerP95Ms, roundTripP95Ms
+   $registro.samples | Group-Object -Property pointerType, phase | Select-Object Name, Count
+   $contato = $registro.samples | Where-Object {
+     $_.pointerType -eq 'pen' -and $_.phase -in 'start', 'move'
+   }
+   $contato | Measure-Object -Property pressure -Minimum -Maximum
+   $contato | Select-Object -First 10 time, pressure, tiltX, tiltY, twist, buttons, eraser
+   ```
+
+   Confirme `schema` igual a `nanquim.diagnostic`, versão 1 e `total` igual ao número de amostras presentes somado a `droppedSamples`. Quando esse último campo for positivo, as amostras mais antigas já saíram do registro. Repita com sessões curtas para analisar um gesto completo.
+
+3. **L3 · PENDENTE-MANUAL.** Faça três sessões de 30 segundos por dispositivo. Registre a fonte de movimento, a taxa de amostragem em Hz durante o movimento, a pressão mínima e máxima durante o contato e os valores `workerP95Ms` e `roundTripP95Ms`. O primeiro mede o processamento de lotes no worker. O segundo vai da amostra até o retorno da mensagem à janela. Um valor nulo significa que não houve medição.
+
+   Anote separadamente a latência de ponta a tela se houver filmagem em alta velocidade. Conte os quadros entre o primeiro contato e a primeira marca visível e multiplique por 1.000 dividido pelos quadros por segundo da câmera. A carga de referência P3 exige o editor e suas 30 camadas.
+
+## Instalador NSIS e WebView2
+
+Execute I1 a I4 em ambientes de teste independentes de **Windows 10 x64** e **Windows 11 x64**. Guarde os números das duas versões instaladas e a origem dos artefatos. Use máquinas descartáveis para simular a ausência do runtime.
+
+| ID e estado | Procedimento | Resultado esperado |
+| --- | --- | --- |
+| I1 · PENDENTE-MANUAL | Baixe o instalador do artefato de CI, confira o hash e o tamanho em bytes. Em conta padrão com WebView2 instalado, desconecte a rede, instale, abra pelo menu Iniciar, desenhe e exporte o diagnóstico. | Instalação para o usuário atual. O aplicativo inicia e exporta localmente sem rede. Compare o tamanho com P4, abaixo de 20 MB sem contar o runtime. |
+| I2 · PENDENTE-MANUAL | Em imagem limpa sem WebView2 e com internet, execute o instalador. Verifique a instalação do runtime, desconecte a rede e reabra o aplicativo. | O instalador obtém o WebView2. O diagnóstico funciona offline após a instalação. |
+| I3 · PENDENTE-MANUAL | Guarde o hash de um registro exportado. Feche o aplicativo, instale uma versão posterior sobre a anterior e abra pelo menu Iniciar. Verifique a associação de `.nanquim` em Aplicativos padrão. | A versão nova abre, o registro conserva o hash e a associação está disponível. A abertura do conteúdo do projeto é verificada em A1. |
+| I4 · PENDENTE-MANUAL | Desinstale pelo painel de aplicativos do Windows. Confira a lista de aplicativos, os atalhos, a associação e o arquivo exportado. | O programa e seus atalhos são removidos. A associação não aponta para um executável ausente. Os arquivos do usuário permanecem intactos. |
+
+## Arquivos do projeto a partir da fase 4
+
+- **A1 · PENDENTE-MANUAL.** Salve uma cópia de teste em `Ilustração de João\Céu azul.nanquim`, feche o aplicativo e abra o arquivo pelo Explorer em Windows 10 e 11. Verifique se o documento correto foi carregado com dimensões, pixels, ordem e propriedades das camadas preservados. Repita após a atualização I3. Inclua objetos vetoriais quando a fase 6 estiver disponível.
+- **A2 · PENDENTE-MANUAL.** Use um volume virtual descartável com cota pequena e um projeto de teste já salvo. Registre o SHA-256 do arquivo original. Reduza o espaço livre desse volume até faltar espaço para a nova versão e tente salvar alterações. Espere um erro claro, mantenha as alterações em memória e compare o hash do original. Salve em outro volume e valide as duas versões após reabrir. Nunca esgote o disco do sistema ou um volume de trabalho.
+- **A3 · PENDENTE-MANUAL.** Em ambiente de teste, faça uma alteração identificável, espere mais de dois minutos e confirme a criação da cópia de recuperação. Encerre apenas o processo de teste pelo Gerenciador de Tarefas. Reabra o aplicativo, aceite a recuperação e salve em novo caminho. Confira a alteração recuperada e a integridade do arquivo original.

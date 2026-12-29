@@ -2,6 +2,14 @@
 
 Leia a especificação integral antes de iniciar cada tarefa. A solicitação posterior de 28/12 pede integrar agora o estúdio, testar e substituir a versão local. A validação desta entrega usa os requisitos do pedido atualizado e não depende de publicação.
 
+## Espessura vetorial por pressão 0.2.7 · 29/12/2026
+
+Linha captura a variação ao arrastar. Caneta Bézier registra a força máxima de cada toque no nó correspondente. A opção compartilhada **Pressão na espessura** fica salva localmente. Os testes verificam os pixels do traço, o perfil no projeto reaberto, as alças, o SVG, o mouse e a caneta simulada sem pressão.
+
+- Passaram `pnpm check` com 185 testes TypeScript, 12 Rust e 41 Playwright. Acrescentei dois casos de amostragem e repeti a suíte TypeScript com 187 testes aprovados, a verificação de tipos e o lint dos testes alterados.
+- Passaram `npm run build`, `pnpm tauri build` e o teste HTML offline. A captura local `artifacts/pressao-vetorial.png` mostra duas curvas com perfis diferentes na Camada 1. O atalho da Área de Trabalho aponta para `artifacts/PinceLab.exe` 0.2.7, conferido por SHA-256 e com backup da versão anterior.
+- Wacom física e driver com Windows Ink ligado ou desligado permanecem PENDENTE-MANUAL em [V2 e V3](MANUAL_TESTS.md).
+
 ## Contornos e visibilidade 0.2.6 · 29/12/2026
 
 O teste a 70% de zoom mediu RGB (20, 140, 216) no centro da linha preta antes da correção. Depois, mediu preto (0, 0, 0) nos dois traços, inclusive com a seleção ativa. O teste também verifica o navegador, a troca de ferramenta, a criação e o desfazer de uma camada vazia e o olho da Camada 1. Outro caso confirma a cor primária após usar uma forma sem contorno.

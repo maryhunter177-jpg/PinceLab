@@ -4,7 +4,7 @@ O PinceLab é um estúdio de ilustração para Windows. Você pode combinar pint
 
 ![PinceLab em tema escuro com um desenho a lápis, três camadas e o histórico de edição](docs/images/pincelab-estudio.png)
 
-## Estúdio de ilustração 0.2.6 · teste local
+## Estúdio de ilustração 0.2.7 · teste local
 
 O estúdio abre com uma folha branca de 1600 × 1200 px e requer WebView2 e WebGL2. Se você baixou o código-fonte, siga as instruções de [desenvolvimento](#desenvolvimento) para executar o aplicativo.
 
@@ -26,6 +26,16 @@ Quando você desenha uma linha na **Camada 1**, o painel mostra **Pixels + vetor
 3. Use **Ctrl+Z** para desfazer o gesto ou **Ctrl+Y** para refazê-lo. Salve em `.pincelab` para continuar editando depois.
 
 Com **Linha**, arraste no espaço vazio com a ponta ou o botão esquerdo para começar outra linha. Para usar o clique direito ou o botão azul como atalho de navegação, posicione o cursor fora do traço e das alças.
+
+### Variar a espessura com a caneta
+
+Selecione **Linha** ou **Caneta Bézier**. Para perceber a diferença, experimente **Espessura** de 30 px com **Pressão na espessura** marcada. Esse valor define a largura máxima.
+
+- Em **Linha**, comece de leve, aumente a força no meio do arraste e alivie antes de levantar a ponta. A reta ganha pontos editáveis nas principais mudanças de espessura.
+- Em **Caneta Bézier**, toque de leve no primeiro ponto, pressione com mais força no segundo e suavize no terceiro. Arraste para ajustar as alças e pressione **Enter** para terminar. A curva varia suavemente de largura entre os pontos.
+- Desmarque **Pressão na espessura** para usar largura fixa nos próximos traços. A preferência fica salva. Mouse e caneta sem leitura de pressão usam a espessura definida no controle.
+
+O projeto `.pincelab` preserva a pressão de cada ponto. A exportação SVG converte o traço de largura variável em um contorno preenchido.
 
 ### Zoom e rotação com a caneta
 

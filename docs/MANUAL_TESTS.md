@@ -8,6 +8,12 @@ Registre data, versão do aplicativo, commit, origem e SHA-256 do instalador, ve
 
 Use desenhos de teste. Os registros podem conter coordenadas e horários que permitem reconstruir gestos. Guarde os arquivos localmente e revise o conteúdo antes de compartilhá-los.
 
+## N1 · Nome do projeto no Windows · 0.2.9
+
+1. Clique na folha com **+**, digite **Esboço 1** e pressione Enter. Faça um traço e salve com Ctrl+S. No diálogo do Windows, altere a sugestão para **Estudo.v2.pincelab**.
+2. Confira **Estudo.v2** na barra do estúdio e no título da janela. Abra esse arquivo de novo e confira o mesmo nome e o traço.
+3. Clique no nome, digite **Estudo final** e confirme. Cancele o diálogo de salvamento e confira que o asterisco permanece. Salve com o novo nome e confirme no Explorador que o original continua na pasta.
+
 ## Estúdio de ilustração 0.2.0
 
 Abra o estúdio e varie a pressão sobre a folha. Compare as opções de tamanho e opacidade por pressão. Experimente o verso da caneta, a perda de foco, o retorno ao editor e o uso com Windows Ink desligado. Teste em escalas de monitor diferentes. Salve um projeto com camadas e confira o resultado reaberto. Compare o SVG no Inkscape.

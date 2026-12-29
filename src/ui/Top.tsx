@@ -51,6 +51,8 @@ function NumberField({
 }
 export function Top({
   doc,
+  projectName,
+  dirty,
   act,
   view: v,
   change,
@@ -58,7 +60,14 @@ export function Top({
   grid,
   settings: s,
   brush,
-}: Options & { view: View; change: (v: View) => void; collapsed: boolean; grid: boolean }) {
+}: Options & {
+  projectName: string
+  dirty: boolean
+  view: View
+  change: (v: View) => void
+  collapsed: boolean
+  grid: boolean
+}) {
   const { t, i18n } = useTranslation('studio')
   const [dark, night] = useState(document.documentElement.dataset.theme === 'dark')
   const [menu, open] = useState<keyof typeof menus | null>(null)
@@ -190,9 +199,16 @@ export function Top({
       </header>
       <div className="quick">
         <div className="documentName">
-          <Icon name="file" size={15} />
-          {t('untitled')}
-          {doc.dirty ? ' *' : ''}
+          <button
+            data-testid="project-name"
+            aria-label={t('renameProject') + ' · ' + projectName}
+            title={projectName + ' · ' + t('renameProject')}
+            onClick={() => act('renameProject')}
+          >
+            <Icon name="file" size={15} />
+            <span>{projectName}</span>
+            {dirty && '*'}
+          </button>
           <small>
             {doc.width}
             {' × '}

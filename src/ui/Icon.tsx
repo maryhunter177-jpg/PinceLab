@@ -70,6 +70,7 @@ const paths: Record<string, string> = {
     'M14 4H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-7M2 17l5-5 4 4 4-5 7 7M7 8h.1M19 2v6m-3-3h6',
   open: 'M3 19V5h7l3 3h6v3M3 19l4-8h15l-4 9H3Z',
   file: 'M5 2h9l5 5v15H5Zm9 0v6h5m-7 4v6m-3-3h6',
+  renameProject: 'M4 20h4L21 7l-4-4L4 16Zm10-14 4 4M12 20h9',
   check: 'M4 12l5 5L20 6',
   chevron: 'M9 5l7 7-7 7',
   palette: 'M12 2a10 10 0 0 0 0 20c4 0 0-6 4-6h2c6 0 5-14-6-14ZM7 10h.4M11 6.5h.4m5 2h.4M6.5 15h.4',

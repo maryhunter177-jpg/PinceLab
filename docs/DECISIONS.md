@@ -81,3 +81,9 @@ A ferramenta Linha separa os pontos editáveis das leituras de pressão. Ao inse
 ## Versão na barra de título · 29/12/2026
 
 A janela do Windows, o estúdio e o diagnóstico mostram o nome definido em `productName` e a versão de `package.json`. O Tauri lê esse mesmo arquivo ao compilar. A versão faz parte do título e não altera os nomes sugeridos para salvar desenhos.
+
+## Nome do projeto · 0.2.9 local · 29/12/2026
+
+O nome vem do arquivo escolhido pelo usuário, sem a extensão final `.pincelab`. A janela nativa envia ao estúdio apenas o nome do arquivo e seu conteúdo. O estúdio adota o novo título depois que o motor aceita o projeto ou que o Windows confirma a gravação. Um arquivo renomeado pelo Explorador também abre com o nome atualizado. O formato em disco permanece igual.
+
+O ícone da folha, o título e o menu Arquivo abrem a mesma caixa de edição. A mudança de nome entra no aviso de alterações pendentes e sugere o destino do próximo salvamento. O usuário confirma o destino no Windows. Exportar uma imagem preserva o título e o estado de salvamento do projeto.

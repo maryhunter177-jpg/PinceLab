@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { StudioState, Command } from '../application/studio'
+import { projectStem, validProjectName } from '../application/projectName'
 import { Button, Check, hotkeys } from './controls'
 import type { Label } from '../i18n'
 export type Modal =
   | 'new'
+  | 'renameProject'
   | 'resize'
   | 'resizeCanvas'
   | 'saveAs'
@@ -18,6 +20,8 @@ export type Modal =
 export function Dialog({
   mode,
   doc,
+  projectName,
+  rename,
   close,
   submit,
   discard,
@@ -28,7 +32,9 @@ export function Dialog({
   mode: Modal
   doc: StudioState
   close: () => void
-  submit: (c: Command) => void
+  projectName: string
+  rename: (name: string) => void
+  submit: (c: Command, name?: string) => void
   discard: () => void
   save: () => void
   invertPen: boolean
@@ -36,6 +42,10 @@ export function Dialog({
 }) {
   const { t } = useTranslation('studio')
   const dialog = useRef<HTMLDialogElement>(null)
+  const nameField = useRef<HTMLInputElement>(null)
+  const [draft, setDraft] = useState(mode === 'renameProject' ? projectName : '')
+  const name = projectStem(draft.trim()).trim()
+  const invalid = (mode === 'renameProject' || !!draft.trim()) && !validProjectName(name)
   const [w, width] = useState(mode === 'new' ? 1600 : doc.width),
     [h, height] = useState(mode === 'new' ? 1200 : doc.height)
   type Format = Extract<Command, { op: 'save' }>['kind']
@@ -57,8 +67,12 @@ export function Dialog({
   useEffect(() => {
     const el = dialog.current!
     el.showModal()
+    if (mode === 'renameProject') {
+      nameField.current?.focus()
+      nameField.current?.select()
+    }
     return () => el.close()
-  }, [])
+  }, [mode])
   return (
     <dialog
       ref={dialog}
@@ -71,11 +85,18 @@ export function Dialog({
       <form
         onSubmit={(e) => {
           e.preventDefault()
+          if (invalid) return
           const data = new FormData(e.currentTarget)
           const n = (key: string) => Number(data.get(key))
           switch (mode) {
             case 'new':
-              submit({ op: 'new', width: w, height: h, white: !clear, name: t('layer') + ' 1' })
+              submit(
+                { op: 'new', width: w, height: h, white: !clear, name: t('layer') + ' 1' },
+                name,
+              )
+              break
+            case 'renameProject':
+              rename(name)
               break
             case 'resize':
             case 'resizeCanvas':
@@ -117,6 +138,29 @@ export function Dialog({
           <Button label="close" onClick={close} />
         </h3>
         <div className="dialogBody">
+          {(mode === 'new' || mode === 'renameProject') && (
+            <>
+              <label className="projectField">
+                {t('projectName')}
+                <input
+                  ref={nameField}
+                  className="rename"
+                  type="text"
+                  data-testid="project-name-input"
+                  value={draft}
+                  placeholder={t('untitled')}
+                  autoComplete="off"
+                  aria-invalid={invalid && !!draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                />
+              </label>
+              {invalid && draft ? (
+                <p role="alert">{t('invalidProjectName')}</p>
+              ) : mode === 'renameProject' ? (
+                <p>{t('renameHint')}</p>
+              ) : null}
+            </>
+          )}
           {mode === 'unsaved' && <p>{t('unsavedText')}</p>}
           {mode === 'saveAs' && (
             <label>
@@ -301,7 +345,7 @@ export function Dialog({
               {t('discard')}
             </button>
           )}
-          <button className="solid" data-testid="confirm" type="submit">
+          <button className="solid" data-testid="confirm" type="submit" disabled={invalid}>
             {t(
               mode === 'shortcuts'
                 ? 'close'

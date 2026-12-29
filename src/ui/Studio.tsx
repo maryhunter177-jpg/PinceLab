@@ -1,11 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { appName } from '../application/diagnostics'
+import { appName, appTitle } from '../application/diagnostics'
+import { projectStem, validProjectName } from '../application/projectName'
 import {
   initialView,
   session,
   openProject,
   saveFile,
+  setWindowTitle,
   protect,
   closeWindow,
   zoom,
@@ -101,6 +103,14 @@ export function Studio() {
   const { t } = useTranslation('studio')
   const [doc, state] = useState(empty),
     [v, view] = useState(initialView)
+  const [project, setProject] = useState({ name: '', saved: '' })
+  const loading = useRef({ name: '', saved: '' })
+  const projectName = project.name || t('untitled')
+  const dirty = doc.dirty || project.name !== project.saved
+  useEffect(() => {
+    const title = appTitle + ' · ' + projectName + (dirty ? ' *' : '')
+    void setWindowTitle(title).catch(() => console.warn('WINDOW_TITLE_FAILED'))
+  }, [projectName, dirty])
   const [base, config] = useState(() => ({
       ...normal,
       vectorPressure: localStorage.getItem('pincelab.vectorPressure') !== 'false',
@@ -318,16 +328,19 @@ export function Studio() {
         return
       }
       working(true)
-      const text = await openProject()
-      if (text !== null) send({ op: 'open', text })
-      else working(false)
+      const file = await openProject()
+      if (file) {
+        const name = projectStem(file.name)
+        loading.current = { name, saved: name }
+        send({ op: 'open', text: file.text })
+      } else working(false)
     } catch {
       working(false)
       notify('busyFile')
     }
   }
   function request(action: Continuation) {
-    if (current.current.dirty) {
+    if (dirty) {
       continuation.current = action
       dialog('unsaved')
     } else void proceed(action)
@@ -336,10 +349,13 @@ export function Studio() {
     const next = afterSave.current
     afterSave.current = null
     try {
-      const written = await saveFile(appName + '.' + file.kind, file.bytes)
+      const suggestion = validProjectName(project.name) ? project.name : appName
+      const written = await saveFile(suggestion + '.' + file.kind, file.bytes)
       working(false)
       if (!written) return
       if (file.kind === 'pincelab') {
+        const name = projectStem(written)
+        setProject({ name, saved: name })
         send({ op: 'saved', revision: file.revision })
         notify('saved')
         if (next && current.current.revision === file.revision) void proceed(next)
@@ -360,6 +376,7 @@ export function Studio() {
         notify(reply.trace ? 'traceReady' : 'imageReady')
         break
       case 'loaded':
+        setProject(loading.current)
         fitNext.current = true
         working(false)
         break
@@ -415,13 +432,22 @@ export function Studio() {
         break
     }
   }
+  // The worker and close listener live for the entire session, including renames.
+  const onReply = useEffectEvent(receive)
+  const onClose = useEffectEvent(() => {
+    if (saving.current) return true
+    if (!dirty) return false
+    if (!live.current.blocked) request('close')
+    else diagnose(false)
+    return true
+  })
   useEffect(() => {
     const el = stage.current!
     const handle = session(
       paper.current!,
       el,
       live.current,
-      receive,
+      onReply,
       change,
       (p) => footer.current?.update(p),
       i18n.t('studio:layer') + ' 1',
@@ -432,13 +458,7 @@ export function Studio() {
       else view((old) => ({ ...old }))
     })
     observer.observe(el)
-    const stop = protect(() => {
-      if (saving.current) return true
-      if (!current.current.dirty) return false
-      if (!live.current.blocked) request('close')
-      else diagnose(false)
-      return true
-    })
+    const stop = protect(onClose)
     return () => {
       handle.destroy()
       observer.disconnect()
@@ -479,6 +499,7 @@ export function Studio() {
       case 'exportJPG':
         save('jpg')
         break
+      case 'renameProject':
       case 'saveAs':
       case 'exportWEBP':
       case 'exportTIFF':
@@ -649,7 +670,15 @@ export function Studio() {
             {t('dropImage')}
           </div>
         )}
-        <Top {...options} view={v} grid={grid} change={change} collapsed={collapsed} />
+        <Top
+          {...options}
+          projectName={projectName}
+          dirty={dirty}
+          view={v}
+          grid={grid}
+          change={change}
+          collapsed={collapsed}
+        />
         <main>
           <aside className="left">
             <Colors
@@ -710,6 +739,11 @@ export function Studio() {
             key={modal}
             mode={modal}
             doc={doc}
+            projectName={project.name}
+            rename={(name) => {
+              setProject((old) => ({ ...old, name }))
+              dialog(null)
+            }}
             invertPen={invertPen}
             onInvertPen={(value) => {
               localStorage.setItem('pincelab.invertPen', String(value))
@@ -719,8 +753,9 @@ export function Studio() {
               continuation.current = null
               dialog(null)
             }}
-            submit={(c) => {
+            submit={(c, name = '') => {
               dialog(null)
+              if (c.op === 'new') loading.current = { name, saved: '' }
               if (c.op === 'save' || c.op === 'new') working(true)
               send(c)
             }}

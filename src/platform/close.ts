@@ -1,5 +1,10 @@
 import { isTauri } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
+export async function setWindowTitle(title: string) {
+  document.title = title
+  if (isTauri()) await getCurrentWindow().setTitle(title)
+}
+
 export function protect(onAttempt: () => boolean) {
   if (isTauri()) {
     const listening = getCurrentWindow().onCloseRequested((e) => {

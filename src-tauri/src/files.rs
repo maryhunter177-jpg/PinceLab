@@ -16,7 +16,7 @@ const MAX_FILE: usize = 448 * 1024 * 1024;
 type FileResult<T> = Result<T, &'static str>;
 
 fn extension(name: &str) -> FileResult<&str> {
-    if name.len() > 512
+    if name.encode_utf16().count() > 255
         || name.starts_with('.')
         || name
             .chars()
@@ -142,17 +142,28 @@ fn choose(window: &WebviewWindow, suggestion: Option<&str>) -> FileResult<Option
     Ok(Some(path))
 }
 
+fn filename(path: &Path) -> FileResult<String> {
+    path.file_name()
+        .and_then(|s| s.to_str())
+        .map(str::to_owned)
+        .ok_or("NAME_INVALID")
+}
+
 fn read_project(path: &Path) -> FileResult<Vec<u8>> {
     let file = File::open(path).map_err(|_| "OPEN_FAILED")?;
     let metadata = file.metadata().map_err(|_| "OPEN_FAILED")?;
     if !metadata.is_file() || metadata.len() > MAX_FILE as u64 {
         return Err("FILE_TOO_LARGE");
     }
-    let mut bytes = Vec::new();
+    // IPC only: UTF-8 filename, NUL, original file bytes. Never expose the directory.
+    let mut bytes = filename(path)?.into_bytes();
+    bytes.push(0);
+    let prefix = bytes.len();
+    bytes.reserve(metadata.len() as usize);
     file.take((MAX_FILE + 1) as u64)
         .read_to_end(&mut bytes)
         .map_err(|_| "OPEN_FAILED")?;
-    if bytes.is_empty() || bytes.len() > MAX_FILE {
+    if bytes.len() == prefix || bytes.len() - prefix > MAX_FILE {
         return Err("FILE_INVALID");
     }
     Ok(bytes)
@@ -204,7 +215,7 @@ fn replace(
 }
 
 #[tauri::command]
-pub async fn save_file(window: WebviewWindow, request: Request<'_>) -> Result<bool, &'static str> {
+pub async fn save_file(window: WebviewWindow, request: Request<'_>) -> FileResult<Option<String>> {
     let suggested = request
         .headers()
         .get("x-filename")
@@ -224,10 +235,11 @@ pub async fn save_file(window: WebviewWindow, request: Request<'_>) -> Result<bo
     let data = data.clone();
     tauri::async_runtime::spawn_blocking(move || {
         let Some(path) = choose(&window, Some(&name))? else {
-            return Ok(false);
+            return Ok(None);
         };
+        let selected = filename(&path)?;
         replace(&path, &data, |file, bytes| file.write_all(bytes)).map_err(|_| "SAVE_FAILED")?;
-        Ok(true)
+        Ok(Some(selected))
     })
     .await
     .map_err(|_| "SAVE_FAILED")?
@@ -280,10 +292,23 @@ mod tests {
         });
         assert!(failed.is_err());
         assert!(replace(&path, b"second", |f, _| f.write_all(b"broken")).is_err());
-        assert_eq!(read_project(&path).unwrap(), b"first");
+        assert_eq!(std::fs::read(&path).unwrap(), b"first");
         replace(&path, b"second", |f, bytes| f.write_all(bytes)).unwrap();
-        assert_eq!(read_project(&path).unwrap(), b"second");
+        assert_eq!(std::fs::read(&path).unwrap(), b"second");
         assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn open_returns_only_the_filename_and_original_bytes() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("Ilustração 2.v3.pincelab");
+        std::fs::write(&path, b"{}").unwrap();
+        assert_eq!(
+            read_project(&path).unwrap(),
+            "Ilustração 2.v3.pincelab\0{}".as_bytes()
+        );
+        std::fs::write(&path, b"").unwrap();
+        assert_eq!(read_project(&path), Err("FILE_INVALID"));
     }
 
     #[test]
@@ -295,7 +320,7 @@ mod tests {
             f.write_all(bytes)
         });
         assert!(output.is_err());
-        assert_eq!(read_project(&path).unwrap(), b"other work");
+        assert_eq!(std::fs::read(&path).unwrap(), b"other work");
         assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 1);
     }
 }

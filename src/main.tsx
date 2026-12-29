@@ -1,15 +1,9 @@
 import { createRoot } from 'react-dom/client'
-import { appTitle } from './application/diagnostics'
-import i18n from './i18n'
+import './i18n'
 import { Studio } from './ui/Studio'
 import './ui/theme.css'
 import './ui/studio.css'
 
-function title() {
-  document.title = appTitle + ' · ' + i18n.t('studio:untitled')
-}
-title()
-i18n.on('languageChanged', title)
 window.addEventListener('keydown', (event) => {
   if (
     event.key === 'F5' ||

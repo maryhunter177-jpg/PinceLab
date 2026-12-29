@@ -321,6 +321,18 @@ body,
   h2 svg {
     color: var(--accent);
   }
+  .documentName button {
+    justify-content: flex-start;
+    padding: 4px 3px;
+    gap: 6px;
+  }
+  .documentName button span {
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+  .documentName small {
+    flex-shrink: 0;
+  }
   small {
     font-size: 11px;
     color: var(--muted);
@@ -924,6 +936,12 @@ body,
     width: 147px;
     height: 31px;
   }
+  .projectField {
+    gap: 12px;
+  }
+  .projectField input.rename {
+    height: 31px;
+  }
   .danger {
     color: #c83b38;
   }
@@ -963,6 +981,10 @@ body,
   }
   @media (max-width: 1120px) {
     .documentName {
+      width: min(190px, 22vw);
+      min-width: 50px;
+    }
+    .documentName small {
       display: none;
     }
     .save span,

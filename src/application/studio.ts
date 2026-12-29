@@ -17,7 +17,7 @@ export type {
 export type { Sample } from '../engine/input'
 export type { StudioState, Command, Reply, ImageSource, Placement } from '../core/actions'
 export { openProject, saveFile } from '../platform/files'
-export { protect, closeWindow } from '../platform/close'
+export { protect, closeWindow, setWindowTitle } from '../platform/close'
 export { shapePath } from '../engine/vector'
 export type View = { scale: number; x: number; y: number; angle: number; mirror: boolean }
 export const initialView: View = { scale: 1, x: 0, y: 0, angle: 0, mirror: false }

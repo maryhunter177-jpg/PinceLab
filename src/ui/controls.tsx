@@ -26,6 +26,7 @@ export const menus = {
   file: [
     'new',
     'open',
+    'renameProject',
     'importImage',
     'save',
     'saveAs',

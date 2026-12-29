@@ -2,6 +2,13 @@
 
 Leia a especificação integral antes de iniciar cada tarefa. A solicitação posterior de 28/12 pede integrar agora o estúdio, testar e substituir a versão local. A validação desta entrega usa os requisitos do pedido atualizado e não depende de publicação.
 
+## Nome do projeto · 0.2.9 local · 29/12/2026
+
+- O nome aparece no título do Windows e na barra do documento. Clique na folha com **+** ou no nome para editar. Também é possível nomear em **Arquivo > Novo** ou usar **Arquivo > Renomear projeto**.
+- Passaram lint, tipos e 192 testes de TypeScript. Após corrigir uma asserção que comparava a resposta do aplicativo com os bytes em disco, passaram os 13 testes Rust e os 6 testes de interface de `studio.spec.ts`. O caso novo cobre renomear, cancelar, reabrir com outro nome, rejeitar arquivo inválido, exportar e iniciar outro projeto.
+- Diálogo nativo do Windows e título na janela física ficam PENDENTE-MANUAL em [N1](MANUAL_TESTS.md). A abertura de janelas de teste continua suspensa.
+- O build Tauri gerou o executável e o instalador x64. O atalho da Área de Trabalho aponta para a versão local 0.2.9 em `artifacts/PinceLab.exe`, conferida por SHA-256. A versão anterior foi preservada em backup.
+
 ## Linha com dois pontos · 0.2.8 local · 29/12/2026
 
 - Novas linhas guardam as variações de pressão separadas dos dois pontos editáveis. Puxar um trecho cria um ponto e Ctrl permite curvar. Os pontos já salvos permanecem intactos.

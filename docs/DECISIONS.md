@@ -65,3 +65,7 @@
 - Na reta, a distância à origem posiciona as leituras no segmento, inclusive com Shift. Ao encurtar o segmento, as amostras além da ponta saem do perfil. O motor limita o histórico temporário a 256 leituras e retém até 16 nós com desvio de pressão superior a 0,04 em relação à interpolação linear, respeitando a distância mínima de 6 px de tela entre nós internos e seus vizinhos.
 - Em Bézier, o pico durante o contato define a largura no ponto de ancoragem. Levantar a ponta não zera o último valor. A alça controla a geometria. A espessura mínima com pressão positiva é 5% da largura selecionada.
 - A largura usa o campo opcional `pressure` dos nós já aceito pelo leitor. O valor integral pode ser omitido. O SVG de largura variável usa o mesmo contorno do desenho. Não há migração de arquivo.
+
+## Atualização do código no GitHub · 29/12/2026
+
+O envio das alterações até a versão 0.2.7 inclui código-fonte, testes e documentação. O README distingue o ZIP de código do instalador para Windows. A distribuição dos binários continua condicionada à [revisão das dependências](LICENCAS.md).

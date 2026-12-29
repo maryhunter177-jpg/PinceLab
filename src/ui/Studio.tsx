@@ -57,7 +57,6 @@ const normal: Settings = {
   tolerance: 22,
   scale: 1,
   straight: false,
-  layerName: '',
 }
 type Continuation = 'close' | 'open' | 'new'
 const shortcuts: Record<string, Action> = {
@@ -84,7 +83,7 @@ const cmdErrors: Record<string, Label> = {
   locked: 'locked',
   last: 'last',
   groupBelow: 'groupBelow',
-  needVector: 'needVector',
+  needLayer: 'needLayer',
   noVector: 'noVector',
   gpu: 'gpu',
 }
@@ -139,7 +138,6 @@ export function Studio() {
     ...base,
     brush: brushNow,
     scale: v.scale,
-    layerName: t(isVector(base.tool) ? 'vector' : 'raster') + ' ' + (doc.layers.length + 1),
   }
   Object.assign(live.current, {
     settings,
@@ -342,7 +340,7 @@ export function Studio() {
         break
       case 'placed':
         working(false)
-        config((old) => ({ ...old, tool: reply.trace ? 'brush' : 'move' }))
+        config((old) => ({ ...old, tool: 'brush' }))
         notify(reply.trace ? 'traceReady' : 'imageReady')
         break
       case 'loaded':

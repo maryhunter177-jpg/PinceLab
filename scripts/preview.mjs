@@ -77,8 +77,10 @@ try {
     ),
   })
   await expect(page.getByTestId('place-image')).toBeVisible({ timeout: 15000 })
+  await expect(page.getByTestId('place-trace')).not.toBeChecked()
   await page.getByTestId('place-confirm').click()
-  await expect(page.getByTestId('layer-row')).toHaveCount(3)
+  await expect(page.getByTestId('history-entry')).toHaveCount(3)
+  await expect(page.getByTestId('layer-row')).toHaveCount(1)
   expect(errors).toEqual([])
   console.log(dest, 'ok')
 } finally {

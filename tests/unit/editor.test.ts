@@ -4,6 +4,7 @@ import type { Command, Reply } from '../../src/core/actions'
 import { find, list } from '../../src/core/document'
 import type { Point, Settings, Tool } from '../../src/core/model'
 import { Editor } from '../../src/engine/worker/editor'
+import { compose } from '../../src/engine/compositor'
 
 const defaults: Settings = {
   tool: 'pencil',
@@ -15,7 +16,6 @@ const defaults: Settings = {
   tolerance: 0,
   scale: 1,
   straight: false,
-  layerName: 'Automática',
   brush: {
     size: 1,
     opacity: 1,
@@ -71,6 +71,69 @@ async function setup() {
 }
 
 describe('comandos do estúdio', () => {
+  it('pinta, modela e apaga trechos na primeira camada sem perder o restante do desenho', async () => {
+    const { editor, draw, reply, run, pixel } = await setup()
+    const id = editor.current.active
+    await draw('pencil', { x: 4.5, y: 10.5 })
+    const center = { x: 11.5, y: 3.5 }
+    await draw('pencil', center)
+    await draw('line', a, b, { color: '#00ff00' })
+    const before = editor.project
+    const rgba = (x: number) => [...compose(editor.project).slice((72 + x) * 4, (73 + x) * 4)]
+    expect(rgba(11)).toEqual([0, 255, 0, 255])
+    await draw('eraser', center, center, { brush: { ...defaults.brush, size: 5 } })
+    expect(rgba(11)).toEqual(blank)
+    expect(rgba(5)).toEqual([0, 255, 0, 255])
+    expect(pixel(4, 10)).toEqual(red)
+    expect(editor.current.active).toBe(id)
+    expect(editor.project.layers).toHaveLength(1)
+    expect(editor.project.layers[0].shapes).toHaveLength(2)
+    const after = editor.current
+    await draw('eraser', center)
+    expect(editor.current).toBe(after)
+    await run({ op: 'undo' })
+    expect(editor.project).toBe(before)
+    await run({ op: 'redo' })
+    expect(editor.current).toBe(after)
+    await run({ op: 'save', kind: 'pincelab', transparent: true })
+    const text = new TextDecoder().decode(reply('file').bytes)
+    expect(JSON.parse(text).version).toBe(2)
+    await run({ op: 'open', text })
+    expect(editor.project).toEqual(after.doc)
+    await run({ op: 'canvas', mode: 'flipX', width: 24, height: 16 })
+    expect(pixel(19, 10)).toEqual(red)
+    expect(editor.project.layers[0].shapes![0].nodes[0].x).toBe(24 - a.x)
+  })
+
+  it('a borracha em uma camada vetorial antiga não cria pixels e o gesto pode ser cancelado', async () => {
+    const { editor, layer, gesture, draw, run, pixel } = await setup()
+    await layer('vector', 'Contorno')
+    const id = editor.current.active
+    await draw('line', a, b)
+    const original = editor.current
+    const mid = { x: 10.5, y: 3.5 }
+    await gesture('eraser', 'start', [mid])
+    expect(editor.project.layers[1].shapes).toHaveLength(2)
+    await gesture('eraser', 'cancel', [])
+    expect(editor.current).toBe(original)
+    await draw('eraser', mid)
+    expect(editor.project.layers[1].pixels).toBeUndefined()
+    expect(editor.project.layers[1].shapes).toHaveLength(2)
+    await draw('pencil', a)
+    expect(pixel(2, 3)).toEqual(red)
+    expect(editor.current.active).toBe(id)
+    expect(editor.project.layers).toHaveLength(2)
+    await layer('group')
+    const group = editor.current
+    await expect(draw('eraser', a)).rejects.toThrow('needLayer')
+    await expect(draw('line', a, b)).rejects.toThrow('needLayer')
+    expect(editor.current).toBe(group)
+    await run({ op: 'active', id })
+    await run({ op: 'prop', id, patch: { locked: true } })
+    await expect(draw('eraser', a)).rejects.toThrow('locked')
+    expect(pixel(2, 3)).toEqual(red)
+  })
+
   it('insere uma curva no traço, edita a alça e preserva os pontos ao reabrir', async () => {
     const { draw, editor, run, reply } = await setup()
     const settings = { scale: 8 }
@@ -97,8 +160,8 @@ describe('comandos do estúdio', () => {
     const saved = structuredClone(editor.activeShape!)
     await run({ op: 'save', kind: 'pincelab', transparent: true })
     await run({ op: 'open', text: new TextDecoder().decode(reply('file').bytes) })
-    expect(editor.project.layers[1].shapes).toEqual([saved])
-    await run({ op: 'active', id: editor.project.layers[1].id })
+    expect(editor.project.layers[0].shapes).toEqual([saved])
+    await run({ op: 'active', id: editor.project.layers[0].id })
     await draw('nodes', corner, middle, settings)
     expect(editor.activeShape!.nodes[1]).toMatchObject(middle)
     expect(editor.activeShape!.nodes).toHaveLength(3)
@@ -111,7 +174,7 @@ describe('comandos do estúdio', () => {
     const old = editor.current
     const p = { x: 11, y: a.y }
     await gesture('line', 'start', [p], settings)
-    expect(editor.project.layers[1].shapes![0].nodes).toHaveLength(3)
+    expect(editor.project.layers[0].shapes![0].nodes).toHaveLength(3)
     await gesture('line', 'move', [{ x: 10, y: 9 }], settings)
     await gesture('line', 'cancel', [], settings)
     expect(editor.current).toBe(old)
@@ -184,12 +247,12 @@ describe('comandos do estúdio', () => {
     await draw('bezier', b)
     await run({ op: 'finish' })
     await run({ op: 'cancel' })
-    expect(editor.project.layers[1].shapes).toHaveLength(1)
+    expect(editor.project.layers[0].shapes).toHaveLength(1)
     await draw('bezier', a)
     await run({ op: 'paper' })
     await run({ op: 'cancel' })
     expect(editor.project.white).toBe(true)
-    expect(editor.project.layers[1].shapes).toHaveLength(1)
+    expect(editor.project.layers[0].shapes).toHaveLength(1)
   })
 
   it('escolhe o alvo mais próximo quando as alças estão dentro do raio do nó', async () => {
@@ -445,9 +508,9 @@ describe('comandos do estúdio', () => {
     await run({ op: 'style', style: { fill: null, width: 3, stroke: '#445566' } })
     const saved = structuredClone(editor.activeShape)
     await run({ op: 'deleteShape' })
-    expect(editor.project.layers[1].shapes).toHaveLength(0)
+    expect(editor.project.layers[0].shapes).toHaveLength(0)
     await run({ op: 'undo' })
-    expect(editor.project.layers[1].shapes).toEqual([saved])
+    expect(editor.project.layers[0].shapes).toEqual([saved])
   })
 
   it('restaura o documento completo em sequências aleatórias de pincéis e comandos', async () => {

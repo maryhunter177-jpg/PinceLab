@@ -22,6 +22,7 @@ class Scratch {
 }
 
 export class Stroke {
+  erased = false
   private readonly path: StrokePath
   private readonly blocks = new Map<number, Scratch>()
   private readonly color: RGB
@@ -203,7 +204,9 @@ export class Stroke {
     tile.coverage[slot] = amount
     if (this.tool === 'eraser') {
       pixels[index + 3] = original[offset + 3] * (1 - amount)
-      if (!pixels[index + 3]) pixels[index] = pixels[index + 1] = pixels[index + 2] = 0
+      if (original[offset + 3] !== pixels[index + 3]) this.erased = true
+      if (original[offset + 3] && !pixels[index + 3])
+        pixels[index] = pixels[index + 1] = pixels[index + 2] = 0
       return
     }
     let color = this.ink

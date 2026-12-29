@@ -66,7 +66,9 @@ export function PlaceImage({ image, doc, mini, close, submit }: Props) {
   const [percent, setPercent] = useState(Math.min(100, fit))
   const [draft, edit] = useState<string | null>(null)
   const [opacity, setOpacity] = useState(100)
-  const [trace, setTrace] = useState(true)
+  const [trace, setTrace] = useState(false)
+  const target = doc.layers.find((layer) => layer.id === doc.active)
+  const layerOpacity = target?.opacity ?? 1
   const [center, setCenter] = useState({ x: doc.width / 2, y: doc.height / 2 })
   const width = clamp(Math.round((image.width * percent) / 100), 1, 81920)
   const height = clamp(Math.round((image.height * percent) / 100), 1, 81920)
@@ -115,10 +117,10 @@ export function PlaceImage({ image, doc, mini, close, submit }: Props) {
       ctx.drawImage(existing, 0, 0, canvas.width, canvas.height)
     ctx.save()
     ctx.scale(canvas.width / doc.width, canvas.height / doc.height)
-    ctx.globalAlpha = opacity / 100
+    ctx.globalAlpha = (opacity / 100) * layerOpacity
     ctx.drawImage(source.current!, x, y, width, height)
     ctx.restore()
-  }, [doc.width, doc.height, image, mini, x, y, width, height, opacity])
+  }, [doc.width, doc.height, image, mini, x, y, width, height, opacity, layerOpacity])
 
   return (
     <dialog
@@ -146,6 +148,12 @@ export function PlaceImage({ image, doc, mini, close, submit }: Props) {
           <div className="placeInfo">
             <strong title={image.name}>{image.name}</strong>
             <span>{image.width + ' × ' + image.height + ' px'}</span>
+          </div>
+          <div className="placeInfo">
+            <strong data-testid="place-target" title={target?.name}>
+              {target?.name}
+            </strong>
+            <span>{t('layer') + ' · ' + Math.round(layerOpacity * 100) + '%'}</span>
           </div>
           <div className="placeStage">
             <div

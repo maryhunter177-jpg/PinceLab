@@ -28,6 +28,8 @@ import {
 } from '../../core/model'
 import type { Command, Reply, Style, StudioState } from '../../core/actions'
 import { placeImage } from '../raster/place'
+import { reorder } from '../../core/reorder'
+import { eraseVectors } from '../vector/erase'
 import { compose } from '../compositor'
 import { Stroke, fillPixels, floodMask, shapeMask } from '../raster'
 import { makeShape, hitShape, svg } from '../vector'
@@ -52,7 +54,7 @@ const style = (s: Settings): Style => ({
 })
 const translated = (p: Point, x: number, y: number) => ({ ...p, x: p.x + x, y: p.y + y })
 function changedShape(layer: Layer, s: Shape) {
-  const shapes = layer.shapes!
+  const shapes = layer.shapes ?? []
   return {
     ...layer,
     shapes: shapes.some((old) => old.id === s.id)
@@ -255,7 +257,7 @@ export class Editor {
     this.invalidate(true)
   }
   private begin(p: Point, s: Settings): Gesture | undefined {
-    let base: Snapshot = this.current
+    const base: Snapshot = this.current
     const { width: w, height: h } = base.doc
     const tool = s.tool
     if (tool === 'picker') {
@@ -336,15 +338,13 @@ export class Editor {
       }
     }
     const vector = (vectorTools as readonly string[]).includes(tool)
-    const target = vector ? 'vector' : 'raster'
-    if (get(base).type !== target) {
-      if (tool === 'nodes') throw Error('needVector')
-      base = insert(base, createLayer(target, s.layerName, w, h))
-    }
     const layer = get(base)
+    if (layer.type === 'group') throw Error('needLayer')
     if (!vector) {
       if (this.selected) this.resetTools()
-      const pixels = layer.pixels!.slice()
+      if (tool === 'eraser') return this.erase(base, layer, p, s)
+      if (!layer.pixels) checkLimits(base.doc, 1)
+      const pixels = layer.pixels?.slice() ?? new Uint8ClampedArray(w * h * 4)
       const snap = update(base, { ...layer, pixels })
       if (tool === 'bucket') {
         const mask = floodMask(pixels, w, h, p, s.tolerance)
@@ -370,7 +370,8 @@ export class Editor {
       this.show(snap)
       const move = (q: Point) => {
         if (s.straight) {
-          pixels.set(layer.pixels!)
+          if (layer.pixels) pixels.set(layer.pixels)
+          else pixels.fill(0)
           stroke = start()
           stroke.add(p)
         }
@@ -396,7 +397,7 @@ export class Editor {
       if (!targetNode.inserted) this.overlay(shape)
       drag = (q) => dragNode(targetNode, p, q, !!s.ctrl)
     } else if (tool === 'nodes') {
-      const hit = hitShape(layer.shapes!, p, radius)
+      const hit = hitShape(layer.shapes ?? [], p, radius)
       if (!hit) {
         this.selected = null
         this.overlay()
@@ -473,6 +474,54 @@ export class Editor {
       },
     }
   }
+  private erase(base: Snapshot, layer: Layer, start: Point, s: Settings): Gesture | undefined {
+    if (layer.alphaLock) throw Error('locked')
+    if (!s.brush.opacity) return
+    const { width, height } = base.doc
+    const pixels = layer.pixels?.slice()
+    const brush = s.straight ? { ...s.brush, stabilizer: 0 } : s.brush
+    const create = () =>
+      pixels && new Stroke(pixels, width, height, 'eraser', brush, s.color, false, this.selection)
+    let stroke = create()
+    let paths = layer.shapes
+    let previous = start
+    const changed = () => stroke?.erased || paths !== layer.shapes
+    const snapshot = () =>
+      update(base, {
+        ...layer,
+        ...(stroke?.erased && { pixels }),
+        ...(paths && { shapes: paths }),
+      })
+    const move = (q: Point) => {
+      if (s.straight && q !== start) {
+        if (pixels && layer.pixels) pixels.set(layer.pixels)
+        stroke = create()
+        stroke?.add(start)
+        paths = layer.shapes
+        previous = start
+      }
+      stroke?.add(q)
+      // Pixel selections never cut through unrelated vector objects.
+      if (paths?.length && !this.selection) {
+        const factor = brush.pressureSize ? 0.05 + 0.95 * (q.pressure ?? 1) : 1
+        paths = eraseVectors(paths, previous, q, Math.max(0.5, (brush.size * factor) / 2))
+      }
+      previous = q
+      if (changed()) this.show(snapshot())
+      else if (this.preview) {
+        this.preview = null
+        this.invalidate(false)
+      }
+    }
+    move(start)
+    return {
+      move,
+      end: () => {
+        stroke?.finish()
+        if (changed()) this.commit(snapshot(), 'eraser')
+      },
+    }
+  }
   private input(c: Extract<Command, { op: 'gesture' }>) {
     if (c.phase === 'cancel') {
       this.abort()
@@ -538,7 +587,8 @@ export class Editor {
         this.send({ v: 1, type: 'loaded' })
         break
       case 'place': {
-        const next = placeImage(doc, c.image, c.placement, c.drawName)
+        editable(base)
+        const next = placeImage(doc, c.image, c.placement, c.drawName, active)
         this.commit(next, 'importImage')
         this.selection = null
         this.resetTools()
@@ -600,6 +650,14 @@ export class Editor {
         this.history.setActive(c.id)
         this.resetTools()
         break
+      case 'reorder': {
+        const next = reorder(base, c.id, c.target, c.above)
+        if (next !== base) {
+          this.commit(next, 'reorder')
+          this.resetTools()
+        }
+        break
+      }
       case 'layer':
         this.commit(layerCommand(base, c), c.action)
         this.resetTools()

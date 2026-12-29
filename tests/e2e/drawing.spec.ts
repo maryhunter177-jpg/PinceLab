@@ -165,7 +165,7 @@ test('a seleção delimita a tinta e Ctrl+D libera a área externa', async ({ pa
   await pick(page, at(0.25, 0.5), '#dc4255')
 })
 
-test('caneta Bézier cria camada e permite mover um nó após Enter', async ({ page }) => {
+test('caneta Bézier usa a camada atual e permite mover um nó após Enter', async ({ page }) => {
   const at = await paperPoints(page)
   await shortcut(page, 'p', 'bezier')
   const nodes = page.locator('svg[data-testid=overlay] circle')
@@ -175,7 +175,7 @@ test('caneta Bézier cria camada e permite mover um nó após Enter', async ({ p
     await expect(nodes).toHaveCount(index + 1)
     await history(page, index + 1)
   }
-  await expect(page.getByTestId('layer-row')).toHaveCount(2)
+  await expect(page.getByTestId('layer-row')).toHaveCount(1)
   const originalX = Number(await nodes.first().getAttribute('cx'))
   await page.keyboard.press('Enter')
   await shortcut(page, 'a', 'nodes')

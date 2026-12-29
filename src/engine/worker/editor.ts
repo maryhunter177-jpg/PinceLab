@@ -27,6 +27,7 @@ import {
 } from '../../core/model'
 import type { Command, Reply, Style, StudioState } from '../../core/actions'
 import { imageDocument, placeImage } from '../raster/place'
+import { openPsd } from '../files/psd'
 import { reorder } from '../../core/reorder'
 import { eraseVectors } from '../vector/erase'
 import { compose } from '../compositor'
@@ -607,6 +608,17 @@ export class Editor {
         this.state()
         this.send({ v: 1, type: 'placed', trace: c.placement.trace })
         return
+      }
+      case 'openPsd': {
+        const result = openPsd(c.bytes, c.label, c.name)
+        this.reset(result.doc, 'open')
+        const psd = result.merged
+          ? 'merged'
+          : result.doc.layers.some((layer) => layer.clip)
+            ? 'clipped'
+            : undefined
+        this.send({ v: 1, type: 'loaded', psd })
+        break
       }
       case 'open':
       case 'openImage':

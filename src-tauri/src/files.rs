@@ -14,7 +14,7 @@ use windows_sys::Win32::UI::Controls::Dialogs::{
 
 const MAX_FILE: usize = 448 * 1024 * 1024;
 const MAX_IMAGE: usize = 128 * 1024 * 1024;
-const IMAGES: &str = "*.jpg;*.jpeg;*.jfif;*.jpe;*.png;*.apng;*.webp;*.gif;*.bmp;*.ico;*.avif;*.svg;*.psd;*.tif;*.tiff;*.heic;*.heif;*.tga;*.targa;*.qoi;*.ppm;*.pgm;*.pbm;*.pnm";
+const IMAGES: &str = "*.jpg;*.jpeg;*.jfif;*.jpe;*.png;*.apng;*.webp;*.gif;*.bmp;*.ico;*.avif;*.svg;*.psd;*.kra;*.ora;*.tif;*.tiff;*.heic;*.heif;*.tga;*.targa;*.qoi;*.ppm;*.pgm;*.pbm;*.pnm";
 type FileResult<T> = Result<T, &'static str>;
 
 fn extension(name: &str) -> FileResult<&str> {

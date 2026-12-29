@@ -304,9 +304,11 @@ export function session(
       }
       execute(
         command,
-        command.op === 'place' || command.op === 'openImage'
-          ? [command.image.pixels.buffer as ArrayBuffer]
-          : [],
+        command.op === 'openPsd'
+          ? [command.bytes.buffer as ArrayBuffer]
+          : command.op === 'place' || command.op === 'openImage'
+            ? [command.image.pixels.buffer as ArrayBuffer]
+            : [],
       )
     },
     destroy() {

@@ -1,4 +1,11 @@
 {
+  "clippedPsd": "Colors in PSD clipping groups may vary. Use Ctrl+I to import the merged image.",
+  "saiCopy": "Open a PaintTool SAI drawing",
+  "saiExport": "PinceLab cannot open .sai or .sai2 directly yet. Open the original in PaintTool SAI and use File → Save As to create a layered PSD or a flat PNG copy.",
+  "saiOpen": "Choose the copy here. File → Open keeps supported PSD raster layers. Import image uses the merged image.",
+  "chooseCopy": "Choose copy",
+  "mergedPsd": "Opened the PSD as one image. The original layers remain in the source file.",
+  "missingCanvas": "No merged image found. Save a copy with the full image or export a PNG.",
   "importImage": "Import image",
   "dropImage": "Drop the image into the active layer",
   "pasteImage": "Paste image",

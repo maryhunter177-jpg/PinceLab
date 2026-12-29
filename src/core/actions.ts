@@ -18,6 +18,7 @@ export type Command =
   | { op: 'new'; width: number; height: number; white: boolean; name: string }
   | { op: 'open'; text: string }
   | { op: 'openImage'; image: ImageSource }
+  | { op: 'openPsd'; bytes: Uint8Array; label: string; name: string }
   | { op: 'place'; image: ImageSource; placement: Placement; drawName: string }
   | {
       op: 'save'
@@ -91,7 +92,7 @@ export type Reply = { v: 1 } & (
   | { type: 'ready'; ok: boolean }
   | { type: 'color'; color: string }
   | { type: 'error'; code: string }
-  | { type: 'loaded' }
+  | { type: 'loaded'; psd?: 'merged' | 'clipped' }
   | { type: 'placed'; trace: boolean }
   | { type: 'file'; kind: string; bytes: Uint8Array; revision: number }
 )

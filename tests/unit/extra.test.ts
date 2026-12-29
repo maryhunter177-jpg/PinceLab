@@ -71,7 +71,18 @@ describe('PSD composto RGB de 8 bits', () => {
     // A positive layer count reserves the fourth plane for a separate channel.
     expect(rgb(psd(rle, 1))).toEqual(expected.map((n, i) => (i % 4 === 3 ? 255 : n)))
   })
-  it('adiciona alfa opaco em RGB e recusa PSB, CMYK, ZIP e profundidade de 16 bits', () => {
+  it('reduz RGB de 16 bits para 8 e rejeita planos truncados', () => {
+    const header = psd(false).subarray(0, 42)
+    header.writeUInt16BE(16, 22)
+    header.writeUInt16BE(3, 12)
+    const planes = Buffer.from([0, 0, 0x80, 0, 0xff, 0xff, 0x55, 0x55])
+    const full = Buffer.concat([header, planes, planes, planes])
+    expect(rgb(full)).toEqual([
+      0, 0, 0, 255, 128, 128, 128, 255, 255, 255, 255, 255, 85, 85, 85, 255,
+    ])
+    expect(decodeExtra(full.subarray(0, -1), 'x.psd')).toBeNull()
+  })
+  it('adiciona alfa opaco em RGB e recusa PSB, CMYK, ZIP e planos de 16 bits incompletos', () => {
     const image = psd(false).subarray(0, -4)
     image.writeUInt16BE(3, 12)
     expect(rgb(image).filter((_, i) => i % 4 === 3)).toEqual([255, 255, 255, 255])

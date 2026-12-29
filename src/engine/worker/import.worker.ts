@@ -1,6 +1,7 @@
 import { compose } from '../compositor'
 import { decodeProject } from '../files'
 import { decodeExtra } from '../files/extra'
+import { mergedPng } from '../files/merged'
 import { validateDimensions } from '../raster/place'
 import type { ImageSource } from '../../core/actions'
 
@@ -9,7 +10,7 @@ export type DecodeRequest = { v: 1; file: File; bitmap?: ImageBitmap }
 export type DecodeReply = {
   v: 1
   result: Raster | null
-  error?: 'badImage' | 'imageLimit' | 'version'
+  error?: 'badImage' | 'imageLimit' | 'version' | 'missingCanvas'
 }
 
 // An isolated, short-lived texture reads straight pixels without painting onto
@@ -41,6 +42,10 @@ function readPixels(bitmap: ImageBitmap): Raster {
   }
 }
 async function decode({ file, bitmap }: DecodeRequest): Promise<Raster | null> {
+  if (/\.(kra|ora)$/i.test(file.name)) {
+    const png = await mergedPng(await file.arrayBuffer())
+    bitmap = await createImageBitmap(png, { premultiplyAlpha: 'none' })
+  }
   if (bitmap) {
     try {
       return readPixels(bitmap)
@@ -66,7 +71,8 @@ self.onmessage = async ({ data }: MessageEvent<DecodeRequest>) => {
     const message: DecodeReply = {
       v: 1,
       result: null,
-      error: code === 'imageLimit' || code === 'version' ? code : 'badImage',
+      error:
+        code === 'imageLimit' || code === 'version' || code === 'missingCanvas' ? code : 'badImage',
     }
     self.postMessage(message, { transfer: [] })
   }

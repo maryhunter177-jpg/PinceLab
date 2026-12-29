@@ -8,6 +8,12 @@ Registre data, versão do aplicativo, commit, origem e SHA-256 do instalador, ve
 
 Use desenhos de teste. Os registros podem conter coordenadas e horários que permitem reconstruir gestos. Guarde os arquivos localmente e revise o conteúdo antes de compartilhá-los.
 
+## A2 · Desenhos de outros programas · 0.2.11
+
+1. Em Ctrl+O, escolha um SAI ou SAI2. Cancele a orientação e confirme que o projeto permanece intacto. Repita e escolha uma cópia PSD de 8 bits exportada pelo PaintTool SAI.
+2. Alterne a visibilidade das camadas, compare os contornos e recortes, edite uma camada e salve como projeto. Reabra o projeto e confira a ordem das camadas. Compare com Ctrl+I, que importa a composição.
+3. Abra KRA e ORA com transparência, confira as dimensões e teste uma cópia sem composição. O último desenho válido deve permanecer aberto.
+
 ## A1 · Abrir imagens no Windows · 0.2.10
 
 1. Pressione Ctrl+O. Confira o filtro **Todos os arquivos**, alterne para **Imagens e desenhos** e abra um JPG. Verifique o nome, as dimensões e a camada única.

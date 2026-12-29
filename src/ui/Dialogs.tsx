@@ -5,6 +5,7 @@ import { projectStem, validProjectName } from '../application/projectName'
 import { Button, Check, hotkeys } from './controls'
 import type { Label } from '../i18n'
 export type Modal =
+  | 'saiCopy'
   | 'new'
   | 'renameProject'
   | 'resize'
@@ -18,6 +19,7 @@ export type Modal =
   | 'transform'
   | 'unsaved'
 export function Dialog({
+  chooseCopy,
   mode,
   doc,
   projectName,
@@ -30,6 +32,7 @@ export function Dialog({
   onInvertPen,
 }: {
   mode: Modal
+  chooseCopy: () => void
   doc: StudioState
   close: () => void
   projectName: string
@@ -89,6 +92,9 @@ export function Dialog({
           const data = new FormData(e.currentTarget)
           const n = (key: string) => Number(data.get(key))
           switch (mode) {
+            case 'saiCopy':
+              chooseCopy()
+              break
             case 'new':
               submit(
                 { op: 'new', width: w, height: h, white: !clear, name: t('layer') + ' 1' },
@@ -138,6 +144,12 @@ export function Dialog({
           <Button label="close" onClick={close} />
         </h3>
         <div className="dialogBody">
+          {mode === 'saiCopy' && (
+            <>
+              <p>{t('saiExport')}</p>
+              <p>{t('saiOpen')}</p>
+            </>
+          )}
           {(mode === 'new' || mode === 'renameProject') && (
             <>
               <label className="projectField">
@@ -347,17 +359,19 @@ export function Dialog({
           )}
           <button className="solid" data-testid="confirm" type="submit" disabled={invalid}>
             {t(
-              mode === 'shortcuts'
-                ? 'close'
-                : mode === 'new'
-                  ? 'create'
-                  : mode === 'saveAs'
-                    ? 'saveAs'
-                    : mode === 'unsaved'
-                      ? 'save'
-                      : mode.startsWith('export')
-                        ? 'export'
-                        : 'apply',
+              mode === 'saiCopy'
+                ? 'chooseCopy'
+                : mode === 'shortcuts'
+                  ? 'close'
+                  : mode === 'new'
+                    ? 'create'
+                    : mode === 'saveAs'
+                      ? 'saveAs'
+                      : mode === 'unsaved'
+                        ? 'save'
+                        : mode.startsWith('export')
+                          ? 'export'
+                          : 'apply',
             )}
           </button>
         </div>

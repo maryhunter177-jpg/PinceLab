@@ -17,6 +17,24 @@ function view(bytes: Uint8Array) {
   return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
 }
 
+export function unpackRow(row: Uint8Array, out: Uint8Array) {
+  let x = 0,
+    p = 0
+  while (p < row.length) {
+    const control = row[p++]
+    if (control === 128) continue
+    const repeat = control > 128,
+      length = repeat ? 257 - control : control + 1
+    const bytes = repeat ? 1 : length
+    check(x + length <= out.length && p + bytes <= row.length)
+    if (repeat) out.fill(row[p], x, x + length)
+    else out.set(row.subarray(p, p + length), x)
+    x += length
+    p += bytes
+  }
+  check(x === out.length)
+}
+
 /** RGB composite of a version 1 Photoshop document. No layers are executed
  * or reconstructed. Skip the length-delimited metadata before the composite. */
 function psd(bytes: Uint8Array): Raster {
@@ -25,7 +43,8 @@ function psd(bytes: Uint8Array): Raster {
   const height = data.getUint32(14)
   const width = data.getUint32(18)
   const area = size(width, height)
-  check(data.getUint16(4) === 1 && data.getUint16(22) === 8 && data.getUint16(24) === 3)
+  const stride = data.getUint16(22) / 8
+  check(data.getUint16(4) === 1 && (stride === 1 || stride === 2) && data.getUint16(24) === 3)
   check(channels >= 3 && channels <= 56)
   let offset = 26
   let layerCount = 0
@@ -52,44 +71,35 @@ function psd(bytes: Uint8Array): Raster {
   offset += 2
   check(compression === 0 || compression === 1)
   const rowTable = offset
-  if (compression === 0) check(offset + area * channels <= bytes.length)
+  if (compression === 0) check(offset + area * channels * stride <= bytes.length)
   else {
     offset += height * channels * 2
     let end = offset
     for (let row = 0; row < height * channels; row++) {
       const length = data.getUint16(rowTable + row * 2)
-      check(length >= 2 * Math.ceil(width / 128))
+      check(length >= 2 * Math.ceil((width * stride) / 128))
       end += length
       check(end <= bytes.length)
     }
   }
   const pixels = new Uint8ClampedArray(area * 4)
   if (!alpha) for (let p = 3; p < pixels.length; p += 4) pixels[p] = 255
-  if (!compression) {
-    for (let c = 0; c < used; c++)
-      for (let p = c; p < pixels.length; p += 4) pixels[p] = bytes[offset++]
-  } else {
-    for (let channel = 0; channel < channels; channel++) {
-      for (let y = 0; y < height; y++) {
-        const row = channel * height + y
-        const end = offset + data.getUint16(rowTable + row * 2)
-        let x = 0
-        let out = y * width * 4 + channel
-        while (offset < end) {
-          const control = bytes[offset++]
-          if (control === 128) continue
-          const repeat = control > 128
-          const length = repeat ? 257 - control : control + 1
-          check(x + length <= width && offset + (repeat ? 1 : length) <= end)
-          if (channel < used) {
-            for (let n = 0; n < length; n++, out += 4)
-              pixels[out] = bytes[offset + (repeat ? 0 : n)]
-          }
-          offset += repeat ? 1 : length
-          x += length
-        }
-        check(x === width)
+  const row = new Uint8Array(width * stride)
+  const samples = view(row)
+  for (let channel = 0; channel < channels; channel++) {
+    for (let y = 0; y < height; y++) {
+      if (compression) {
+        const length = data.getUint16(rowTable + (channel * height + y) * 2)
+        unpackRow(bytes.subarray(offset, offset + length), row)
+        offset += length
+      } else {
+        row.set(bytes.subarray(offset, offset + row.length))
+        offset += row.length
       }
+      if (channel >= used) continue
+      let p = y * width * 4 + channel
+      for (let x = 0; x < width; x++, p += 4)
+        pixels[p] = stride === 1 ? row[x] : samples.getUint16(x * 2) / 257
     }
   }
   return { width, height, pixels }

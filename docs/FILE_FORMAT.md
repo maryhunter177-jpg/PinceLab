@@ -73,7 +73,13 @@ No Windows, a interface fornece apenas um nome sugerido. O aplicativo pede o des
 
 ## Abrir ou importar
 
-Em **Arquivo > Abrir** (Ctrl+O), o Windows começa em **Todos os arquivos**. Também há filtros para imagens e para projetos. Um arquivo `.pincelab` recupera a estrutura editável. Uma imagem compatível abre como documento independente com seu nome, dimensões, transparência e uma única camada de pixels. **Salvar projeto** (Ctrl+S) sugere o mesmo nome com a extensão `.pincelab`. Para gerar outra imagem, use **Salvar como** ou **Exportar**.
+Em **Arquivo > Abrir** (Ctrl+O), o Windows começa em **Todos os arquivos**. Também há filtros para imagens e para projetos. Um arquivo `.pincelab` recupera a estrutura editável. Imagens abrem como documentos independentes com nome, dimensões e transparência. **Salvar projeto** (Ctrl+S) sugere o mesmo nome com a extensão `.pincelab`. Para gerar outra imagem, use **Salvar como** ou **Exportar**.
+
+### Desenhos de outros programas
+
+- **PaintTool SAI** — Para desenhos `.sai` ou `.sai2`, abra o original no SAI, use **Arquivo > Salvar como** e salve uma cópia em **PSD** para transferir as camadas raster compatíveis. Se a prioridade for reproduzir a aparência, exporte em **PNG**. No PinceLab, use **Ctrl+O** para abrir a cópia. Selecionar um arquivo SAI mostra as instruções e um botão para escolher a cópia. O PinceLab não converte o arquivo SAI diretamente.
+- **Photoshop** — Ao abrir um PSD versão 1 RGB de 8 bits, o PinceLab recupera camadas raster simples, nomes, posições na tela, transparência, opacidade, visibilidade, recorte, trava de alfa e os seis modos de mesclagem do editor. A composição das áreas de recorte pode variar. Em arquivos com grupos, máscaras, efeitos ou estruturas incompatíveis, tenta abrir a imagem combinada e avisa quando usa essa opção. Em RGB de 16 bits, carrega a imagem combinada em 8 bits. São aceitos dados sem compressão ou com PackBits. O formato PSB não é compatível.
+- **Krita e OpenRaster** — Os documentos `.kra` e `.ora` abrem em uma camada com a pintura completa de `mergedimage.png`. Se essa imagem estiver ausente, salve outra cópia com a composição ativada ou exporte um PNG. A miniatura não substitui a pintura.
 
 O seletor permite escolher arquivos mesmo sem uma extensão conhecida. Os leitores disponíveis determinam quais arquivos podem ser abertos. Cancelar ou escolher um arquivo inválido mantém o desenho anterior.
 
@@ -85,13 +91,14 @@ A importação combina os pixels da imagem com os da camada ativa e preserva os 
 | --- | --- |
 | PNG, JPEG, WebP, GIF, BMP, ICO, AVIF e demais imagens compatíveis com o WebView2 | Uma imagem estática, sem animação. |
 | SVG | Imagem rasterizada. Scripts, animações SVG, objetos externos e referências de arquivo em href são recusados. Prefira um SVG autossuficiente. |
-| PSD | Imagem composta RGB de 8 bits por canal, versão 1, sem compressão ou com RLE PackBits. As camadas do Photoshop não são importadas individualmente. |
+| PSD | Ctrl+I importa a imagem combinada RGB de 8 ou 16 bits. Use Ctrl+O para abrir as camadas compatíveis. |
+| KRA e ORA | Imagem combinada do documento, com transparência. |
 | TIFF | Leitor interno para RGB e RGBA sem compressão. Outras variantes dependem dos decodificadores do Windows. |
 | TGA, QOI e Netpbm | Variantes compatíveis com o leitor interno, incluindo PBM, PGM e PPM (P1 a P6). |
 | HEIC, HEIF e outros formatos com codec instalado | O aplicativo Windows tenta ler a primeira imagem pelo Windows Imaging Component. A cópia HTML não possui esse recurso. |
 | Projeto `.pincelab` | **Importar imagem** traz a composição visível em uma camada. **Abrir** recupera a estrutura editável. |
 
-Abra ou importe uma imagem por vez, até 128 MiB (16 MiB para SVG), 8192 px em cada dimensão e 33.554.432 pixels no total. Os limites de memória e de camadas do projeto também se aplicam. O arquivo de origem não é alterado. Documentos PDF e projetos SAI, SAI2, AI e CDR não têm leitor próprio. Para esses formatos, exporte uma cópia em PNG no programa de origem e mantenha o projeto original para editar suas camadas.
+Abra ou importe uma imagem por vez, até 128 MiB (16 MiB para SVG), 8192 px em cada dimensão e 33.554.432 pixels no total. Os limites de memória e de camadas do projeto também se aplicam. O arquivo de origem não é alterado. Para PDF, AI e CDR, exporte uma cópia em PNG no programa de origem e mantenha o projeto original para editar suas camadas.
 
 ## Exportar imagens
 

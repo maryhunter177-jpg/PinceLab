@@ -91,6 +91,7 @@ const cmdErrors: Record<string, Label> = {
   FILE_TOO_LARGE: 'limit',
   file: 'badFile',
   badImage: 'badImage',
+  missingCanvas: 'missingCanvas',
   imageLimit: 'imageLimit',
   unsafeSvg: 'unsafeSvg',
   version: 'version',
@@ -132,6 +133,7 @@ export function Studio() {
   const [image, preview] = useState<ImageSource | null>(null)
   const [dragging, highlight] = useState(false)
   const imageInput = useRef<HTMLInputElement>(null)
+  const copyAction = useRef<'open' | 'import'>('open')
   const [notice, message] = useState<Label | null>(null)
   const [pan, hand] = useState(false),
     [alt, picker] = useState(false)
@@ -199,6 +201,11 @@ export function Studio() {
     message(null)
     working(true)
     try {
+      if (/\.sai2?$/i.test(files[0].name)) {
+        copyAction.current = 'import'
+        dialog('saiCopy')
+        return
+      }
       const next = await importImage(files[0], t('reference'))
       preview(next)
     } catch (e) {
@@ -335,6 +342,20 @@ export function Studio() {
       if (!file) {
         working(false)
       } else if ('image' in file) {
+        if (/\.sai2?$/i.test(file.name)) {
+          working(false)
+          copyAction.current = 'open'
+          dialog('saiCopy')
+          return
+        }
+        if (/\.psd$/i.test(file.name)) {
+          if (file.image.size > 128 * 1024 * 1024) throw Error('imageLimit')
+          const name = file.name.slice(0, -4).trim() || t('layer') + ' 1'
+          const bytes = new Uint8Array(await file.image.arrayBuffer())
+          loading.current = { name, saved: name }
+          send({ op: 'openPsd', bytes, name, label: t('layer') })
+          return
+        }
         const image = await importImage(file.image, t('layer') + ' 1')
         const name = file.name.replace(/\.[^.]+$/, '').trim() || image.name
         loading.current = { name, saved: name }
@@ -387,6 +408,7 @@ export function Studio() {
         notify(reply.trace ? 'traceReady' : 'imageReady')
         break
       case 'loaded':
+        if (reply.psd) notify(reply.psd === 'merged' ? 'mergedPsd' : 'clippedPsd')
         setProject(loading.current)
         fitNext.current = true
         working(false)
@@ -748,6 +770,11 @@ export function Studio() {
         {modal && (
           <Dialog
             key={modal}
+            chooseCopy={() => {
+              dialog(null)
+              if (copyAction.current === 'open') void proceed('open')
+              else imageInput.current?.click()
+            }}
             mode={modal}
             doc={doc}
             projectName={project.name}

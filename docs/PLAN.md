@@ -2,6 +2,13 @@
 
 Leia a especificação integral antes de iniciar cada tarefa. A solicitação posterior de 28/12 pede integrar agora o estúdio, testar e substituir a versão local. A validação desta entrega usa os requisitos do pedido atualizado e não depende de publicação.
 
+## Desenhos de outros programas · 0.2.11 local · 29/12/2026
+
+- Ctrl+O preserva camadas raster compatíveis de PSD e abre a composição de KRA e ORA. Ctrl+I usa a imagem combinada. A escolha de arquivos SAI e SAI2 apresenta instruções para abrir uma cópia exportada no programa de origem. A leitura direta desses dois formatos permanece indisponível.
+- Em leitura local com o decodificador de PSD, 64 desenhos abriram com camadas e dois PSD RGB de 16 bits abriram combinados. Seis arquivos auxiliares com extensão PSD não continham desenhos e foram rejeitados. A comparação com a composição armazenada revelou diferenças de cor em regiões de recorte. O estúdio avisa sobre essa possibilidade e indica como importar a composição.
+- Os testes no seletor do Windows e a conferência de uma cópia exportada pelo SAI estão PENDENTE-MANUAL em [A2](MANUAL_TESTS.md).
+- Passaram `pnpm check` (194 testes TypeScript, 14 Rust e 46 Playwright), a rodada ampliada de 201 testes TypeScript, lint, tipos e o teste adicional de orientação, recorte e cancelamento de importação em Playwright. O Tauri compilou o instalador x64 e o executável local. O SHA-256 da cópia em `artifacts` confere com o build, o atalho aponta para ela e a 0.2.10 foi preservada em backup.
+
 ## Abertura de imagens · 0.2.10 local · 29/12/2026
 
 - **Arquivo > Abrir** (Ctrl+O) aceita projetos e imagens e oferece o filtro **Todos os arquivos**. Os [formatos e limites](FILE_FORMAT.md) são os mesmos usados pela importação de imagens. O arquivo original é preservado.

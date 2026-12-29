@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 import { encodeImage } from '../../src/engine/files/image'
 import { gunzipSync } from 'node:zlib'
+import { drawingPsd, drawingZip } from '../drawingFiles'
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
@@ -37,6 +38,78 @@ async function openDrawing(
   expect(await chooser.element().getAttribute('accept')).toBeNull()
   await chooser.setFiles(file)
 }
+
+test('SAI orienta a abrir uma cópia em PSD e preserva suas camadas ao salvar', async ({ page }) => {
+  await openDrawing(page, { name: 'Retrato.SAI', mimeType: '', buffer: Buffer.from('test') })
+  await expect(page.getByRole('dialog')).toContainText('PaintTool SAI')
+  const choosing = page.waitForEvent('filechooser')
+  await page.getByTestId('confirm').click()
+  await (await choosing).setFiles({ name: 'Arte.psd', mimeType: '', buffer: drawingPsd() })
+  await expect(page.getByTestId('project-name')).toHaveText('Arte')
+  await expect(page.getByTestId('layer-row')).toHaveCount(2)
+  const download = page.waitForEvent('download')
+  await page.keyboard.press('Control+s')
+  const saved = await download
+  expect(saved.suggestedFilename()).toBe('Arte.pincelab')
+  const project = JSON.parse(await readFile(await saved.path(), 'utf8'))
+  expect(project.layers[0].name).toBe('Base')
+  expect(project.layers[1]).toMatchObject({
+    name: 'Tinta',
+    visible: false,
+    alphaLock: true,
+    blend: 'multiply',
+  })
+  expect(project.layers[1].opacity).toBeCloseTo(128 / 255)
+  const pixels = gunzipSync(Buffer.from(project.layers[1].pixels, 'base64'))
+  expect([...pixels.slice(0, 16)]).toEqual(Array(16).fill(0))
+  expect([...pixels.slice(16)]).toEqual([210, 60, 45, 150, 210, 60, 45, 150])
+  await openDrawing(page, { name: 'Efeito.psd', mimeType: '', buffer: drawingPsd('hue ') })
+  await expect(page.locator('.toast')).toContainText('imagem única')
+  await expect(page.getByTestId('layer-row')).toHaveCount(1)
+  const clipped = drawingPsd()
+  clipped[44 + 74 + 51] = 1
+  await openDrawing(page, { name: 'Recorte.psd', mimeType: '', buffer: clipped })
+  await expect(page.locator('.toast')).toContainText('Ctrl+I')
+  await page.getByTestId('image-input').setInputFiles({
+    name: 'Fundo.sai2',
+    mimeType: '',
+    buffer: Buffer.from('test'),
+  })
+  await expect(page.getByRole('dialog')).toContainText('PaintTool SAI')
+  const selecting = page.waitForEvent('filechooser')
+  await page.getByTestId('confirm').click()
+  await (await selecting).setFiles({ name: 'Fundo.psd', mimeType: '', buffer: drawingPsd() })
+  await expect(page.getByTestId('place-image')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('project-name')).toHaveText('Recorte')
+  await expect(page.getByTestId('layer-row')).toHaveCount(2)
+})
+
+test('KRA e ORA abrem a imagem completa e recusam miniatura ou ZIP corrompido', async ({
+  page,
+}) => {
+  const { buffer } = await image(page)
+  for (const ext of ['kra', 'ora']) {
+    await openDrawing(page, {
+      name: ext + '.' + ext,
+      mimeType: '',
+      buffer: drawingZip(buffer, ext === 'kra'),
+    })
+    await expect(page.getByTestId('project-name')).toHaveText(ext)
+    await expect(page.locator('.documentName small')).toHaveText('160 × 96 px')
+  }
+  await openDrawing(page, {
+    name: 'Sem imagem.kra',
+    mimeType: '',
+    buffer: drawingZip(buffer, false, 'Thumbnails/thumbnail.png'),
+  })
+  await expect(page.locator('.toast')).toContainText('imagem combinada')
+  const corrupt = drawingZip(buffer, false)
+  corrupt[55] ^= 1
+  await openDrawing(page, { name: 'Corrompido.ora', mimeType: '', buffer: corrupt })
+  await expect(page.locator('.toast')).toContainText('danificado')
+  await expect(page.getByTestId('project-name')).toHaveText('ora')
+})
 
 test('Ctrl+O abre JPEG em tamanho real e protege o desenho ao cancelar ou falhar', async ({
   page,

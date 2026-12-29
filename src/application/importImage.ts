@@ -49,7 +49,7 @@ async function svgImage(file: File) {
 }
 
 async function browserImage(file: File) {
-  if (/\.(pincelab|psd|tga|targa|ppm|pgm|pbm|pnm|qoi|tiff?)$/i.test(file.name)) return
+  if (/\.(pincelab|psd|kra|ora|tga|targa|ppm|pgm|pbm|pnm|qoi|tiff?)$/i.test(file.name)) return
   const svg = file.type === 'image/svg+xml' || /\.svg$/i.test(file.name)
   const source = svg ? await svgImage(file) : file
   const url = URL.createObjectURL(source)
@@ -109,7 +109,7 @@ export async function importImage(file: File, defaultName: string): Promise<Imag
   if (file.size > 128 * mb) throw Error('imageLimit')
   const bitmap = await browserImage(file)
   const { result, error } = await decode({ v: 1, file, bitmap })
-  if (error === 'imageLimit' || error === 'version') throw Error(error)
+  if (error && (error !== 'badImage' || /\.(kra|ora)$/i.test(file.name))) throw Error(error)
   const raster = result ?? (await nativeDecode(new Uint8Array(await file.arrayBuffer())))
   if (!raster) throw Error('badImage')
   validateDimensions(raster.width, raster.height)

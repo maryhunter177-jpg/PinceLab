@@ -1,4 +1,11 @@
 {
+  "clippedPsd": "Los colores en los recortes del PSD pueden variar. Usa Ctrl+I para importar la imagen combinada.",
+  "saiCopy": "Abrir un dibujo de PaintTool SAI",
+  "saiExport": "PinceLab aún no abre .sai ni .sai2 directamente. Abre el original en PaintTool SAI y usa Archivo → Guardar como para crear una copia en PSD con capas o en PNG con la imagen final.",
+  "saiOpen": "Elige la copia aquí. Archivo → Abrir conserva las capas ráster compatibles de PSD. Importar imagen usa la imagen combinada.",
+  "chooseCopy": "Elegir copia",
+  "mergedPsd": "El PSD se abrió como una sola imagen. Las capas originales siguen en el archivo de origen.",
+  "missingCanvas": "Falta la imagen combinada. Guarda una copia con la imagen completa o exporta un PNG.",
   "importImage": "Importar imagen",
   "dropImage": "Suelta la imagen en la capa activa",
   "pasteImage": "Pegar imagen",

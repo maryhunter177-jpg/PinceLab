@@ -267,6 +267,7 @@ export function Layers({
                     {' · '}
                     {Math.round(l.opacity * 100)}
                     {'%'}
+                    {l.hasPixels && l.hasShapes && ' · ' + t('mixedLabel')}
                   </small>
                 </span>
               </button>

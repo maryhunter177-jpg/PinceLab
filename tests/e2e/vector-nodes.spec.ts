@@ -88,7 +88,7 @@ async function expectNodes(page: Page, points: Point[]) {
     .toBeLessThan(2)
 }
 
-async function makeLine(page: Page, zoom: number) {
+async function makeLine(page: Page, zoom: number, color?: string) {
   await page.goto('/')
   await expect(page.getByTestId('studio-status')).toHaveAttribute('data-status', 'ready', {
     timeout: 20_000,
@@ -99,6 +99,12 @@ async function makeLine(page: Page, zoom: number) {
   await field.press('Enter')
   await expectView(page, zoom)
   await page.getByTestId('tool-line').click()
+  if (color) {
+    const hex = page.locator('.pl-hex input')
+    await hex.fill(color)
+    await hex.press('Enter')
+    await expect(page.locator('.pl-paints input').first()).toHaveValue(color)
+  }
   const box = (await page.getByTestId('paper').boundingBox())!
   const at = (x: number, y: number) => ({
     x: Math.round(box.x + (x * zoom) / 100),
@@ -111,6 +117,79 @@ async function makeLine(page: Page, zoom: number) {
   await expect(page.getByTestId('history-entry')).toHaveCount(2)
   return { start, end, at }
 }
+
+// Sample the displayed result, including any SVG guides above the WebGL canvas.
+async function screenColor(page: Page, point: Point) {
+  const png = await page.screenshot({ clip: { ...point, width: 1, height: 1 } })
+  return page.evaluate(async (bytes) => {
+    const bitmap = await createImageBitmap(new Blob([new Uint8Array(bytes)], { type: 'image/png' }))
+    const ctx = new OffscreenCanvas(1, 1).getContext('2d')!
+    ctx.drawImage(bitmap, 0, 0)
+    bitmap.close()
+    return Array.from(ctx.getImageData(0, 0, 1, 1).data)
+  }, Array.from(png))
+}
+
+test('contornos pretos continuam visíveis na Camada 1, na seleção e no navegador', async ({
+  page,
+}) => {
+  const { at } = await makeLine(page, 70, '#000000')
+  const rows = page.getByTestId('layer-row')
+  const first = at(800, 600)
+  const second = at(800, 840)
+  const black = [0, 0, 0, 255]
+  const expectBlack = (p: Point) => expect.poll(() => screenColor(page, p)).toEqual(black)
+  await expectBlack(first)
+  await drag(page, at(580, 710), at(1020, 970), 'pen')
+  await expectNodes(page, [at(580, 710), at(1020, 970)])
+  await expect(rows).toHaveCount(1)
+  await expect(rows).toContainText('Pixels + vetor')
+  await expectBlack(first)
+  await expectBlack(second)
+  await expect
+    .poll(() =>
+      page.locator('.mini canvas').evaluate((canvas: HTMLCanvasElement) => {
+        const ctx = canvas.getContext('2d')!
+        return [0.5, 0.7].map((y) => {
+          const pixels = ctx.getImageData(canvas.width / 2 - 2, canvas.height * y - 2, 4, 4).data
+          return pixels.some((v, i) => i % 4 === 3 && v > 200 && pixels[i - 1] === 0)
+        })
+      }),
+    )
+    .toEqual([true, true])
+  await page.getByTestId('tool-brush').click()
+  await expectBlack(first)
+  await expectBlack(second)
+  await page.getByTestId('layer-raster').click()
+  await expect(rows).toHaveCount(2)
+  await expectBlack(first)
+  await page.keyboard.press('Control+z')
+  await expect(rows).toHaveCount(1)
+  await expectBlack(first)
+  await expectBlack(second)
+  const eye = rows.getByLabel('Visibilidade')
+  await eye.click()
+  await expect.poll(() => screenColor(page, first)).toEqual([255, 255, 255, 255])
+  await expect.poll(() => screenColor(page, second)).toEqual([255, 255, 255, 255])
+  await eye.click()
+  await expectBlack(first)
+  await expectBlack(second)
+})
+
+test('Linha usa a cor primária depois de uma forma sem contorno', async ({ page }) => {
+  const { at } = await makeLine(page, 70, '#cc2244')
+  await page.getByTestId('tool-rectangle').click()
+  const stroke = page.locator('.toolPanel').getByRole('checkbox', { name: 'Contorno' })
+  await stroke.uncheck()
+  await drag(page, at(560, 320), at(700, 420), 'left')
+  await expect(page.getByTestId('history-entry')).toHaveCount(3)
+  await page.getByTestId('tool-line').click()
+  await expect(stroke).toBeChecked()
+  await drag(page, at(580, 840), at(1020, 840), 'left')
+  await expectNodes(page, [at(580, 840), at(1020, 840)])
+  await expect.poll(() => screenColor(page, at(800, 840))).toEqual([204, 34, 68, 255])
+  await expect(page.getByTestId('layer-row')).toHaveCount(1)
+})
 
 for (const [input, ctrl, zoom] of [
   ['left', false, 50],

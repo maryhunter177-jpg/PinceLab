@@ -30,7 +30,16 @@ import { Layers } from './Layers'
 import { Inspector, Tools } from './Panels'
 import { Top } from './Top'
 import { Status, Workspace, type StatusHandle, type Overlay } from './Workspace'
-import { disabled, hotkeys, isVector, layers, preset, tools, type Action } from './controls'
+import {
+  disabled,
+  hotkeys,
+  isVector,
+  layers,
+  needsStroke,
+  preset,
+  tools,
+  type Action,
+} from './controls'
 
 const empty: StudioState = {
   width: 1600,
@@ -136,6 +145,7 @@ export function Studio() {
   const brushNow = brushes[base.tool] ?? preset(base.tool)
   const settings = {
     ...base,
+    stroke: base.stroke || needsStroke(base.tool, doc.shape),
     brush: brushNow,
     scale: v.scale,
   }

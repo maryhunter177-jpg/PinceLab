@@ -52,3 +52,9 @@
 - Importar, arrastar um arquivo ou colar compõe a imagem na camada ativa. Sem camada separada, a opacidade escolhida vale só para os pixels importados. Criar uma camada de desenho acima é uma escolha explícita em cada importação.
 - A borracha corta trechos de contornos vetoriais e mantém as curvas restantes editáveis. Formas preenchidas são apagadas como objetos inteiros. Uma seleção raster restringe a borracha a pixels. Um gesto sem efeito não registra edição.
 - O arraste pelo nome usa eventos de ponteiro com captura, rolagem nas bordas e cancelamento. O comando de reordenação usa os identificadores de origem e destino e preserva os filhos de grupos. O histórico guarda uma operação por mudança de ordem.
+
+## Contornos na Camada 1 · 0.2.6 · 29/12/2026
+
+- O atalho de renderização que usa diretamente os pixels da única camada agora exige ausência de formas. A folha e o navegador recebem a mesma composição. O compositor pode reutilizar o resultado isolado de uma camada mista se a camada seguinte não precisar dele como máscara de recorte. Os pixels do documento e o cache vetorial continuam protegidos.
+- O caminho SVG transparente mantém a área de interação. Só pontos e alças recebem o azul de edição. Uma reta precisa de contorno para aparecer e usa a cor primária mesmo após uma forma com apenas preenchimento.
+- O painel identifica a combinação de pixels e vetores na linha da própria camada. Seu olho controla todo o conteúdo. A correção preserva o formato do projeto, a ordem das camadas e a criação manual.

@@ -89,6 +89,10 @@ export const hotkeys: Partial<Record<Label, string>> = {
 export function isVector(tool: Tool) {
   return vectorTools.some((key) => key === tool)
 }
+export function needsStroke(tool: Tool, shape: StudioState['shape']) {
+  if (!shape) return tool === 'line'
+  return !shape.closed && shape.nodes.length === 2 && !shape.nodes[0].out && !shape.nodes[1].in
+}
 export function isBrush(tool: Tool) {
   return paintTools.some((key) => key === tool)
 }

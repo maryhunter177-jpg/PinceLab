@@ -159,6 +159,7 @@
   "needLayer": "Selecciona una capa de dibujo en lugar de la carpeta.",
   "reorder": "Reordenar capas",
   "mixedLayer": "Píxeles y vectores en la misma capa",
+  "mixedLabel": "Píxeles + vector",
   "hasSelection": "Selección activa",
   "pickHint": "Haz clic en el dibujo para tomar un color.",
   "moveHint": "Arrastra para mover la selección, el objeto o la capa.",

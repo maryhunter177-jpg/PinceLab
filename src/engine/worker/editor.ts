@@ -48,7 +48,7 @@ const update = (s: Snapshot, l: Layer): Snapshot => ({
 })
 const get = (s: Snapshot) => find(s.doc.layers, s.active)!
 const style = (s: Settings): Style => ({
-  stroke: s.stroke ? s.color : null,
+  stroke: s.stroke || s.tool === 'line' ? s.color : null,
   fill: s.fill ? s.secondary : null,
   width: s.weight,
 })

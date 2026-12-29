@@ -116,7 +116,6 @@ export function Workspace({
         >
           {shape && isVector(s.tool) && (
             <>
-              <path d={shapePath(shape)} />
               {canEdit && (
                 <path
                   className="insertPoint"

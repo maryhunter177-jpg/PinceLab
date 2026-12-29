@@ -80,6 +80,7 @@ Execute I1 a I4 em ambientes de teste independentes de **Windows 10 x64** e **Wi
 
 - **C1 · PENDENTE-MANUAL.** Na Camada 1, importe uma imagem a 30% de opacidade, pinte com a caneta e trace uma curva com Linha. Passe a borracha pelo meio da curva. Verifique que há apenas uma camada, que os dois lados são editáveis e que Ctrl+Z restaura o trecho. Repita com a ponta borracha, se disponível.
 - **C2 · PENDENTE-MANUAL.** Crie duas camadas pelos botões. Segure o nome de uma delas com a ponta da caneta e solte acima e abaixo da outra. Confira o indicador, o cancelamento com Esc, a rolagem em uma lista longa e a restauração da ordem com Ctrl+Z.
+- **C3 · PENDENTE-MANUAL.** Com a caneta física, use Linha em preto a 70% de zoom. Trace duas diagonais separadas na Camada 1. Confira as duas na folha e no navegador, inclusive ao trocar para Pincel. Verifique a indicação Pixels + vetor, o olho da camada e a cor durante a edição de nós. Crie uma camada vazia e desfaça a criação. Os dois traços devem permanecer visíveis.
 
 ## Importação pelo Windows
 

@@ -17,6 +17,7 @@ import {
   Heading,
   Range,
   isVector,
+  needsStroke,
   isBrush,
   tools,
   preset,
@@ -125,6 +126,7 @@ export function Tools({ settings: s, brush, choose, set, act, doc, send }: Optio
             <div className="checks">
               <Check
                 label="stroke"
+                disabled={needsStroke(tool, doc.shape)}
                 checked={s.stroke}
                 change={(stroke) => set({ stroke, fill: s.fill || !stroke })}
               />
@@ -295,6 +297,7 @@ function Properties({ settings: s, set, brush, doc, act, send }: Options) {
                   <div key={k} className="styleRow">
                     <Check
                       label={k}
+                      disabled={k === 'stroke' && needsStroke(tool, doc.shape)}
                       checked={s[k]}
                       change={(n) =>
                         set(

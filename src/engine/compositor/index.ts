@@ -123,9 +123,10 @@ function stack(layers: Layer[], w: number, h: number): Uint8ClampedArray | undef
     if (!pixels) continue
     const opacity = Math.min(1, layer.opacity)
     if (!result && opacity === 1) {
-      // The first visible layer blends against transparent black. A normal
-      // opaque layer needs only one copy, with no per-pixel work.
-      result = layer.type === 'group' && !layers[i + 1]?.clip ? pixels : pixels.slice()
+      // Groups and mixed layers already have a private buffer. Don't mutate
+      // source pixels, the vector cache or the base of a clipping group.
+      const isolated = layer.type === 'group' || (layer.pixels && layer.shapes?.length)
+      result = isolated && !layers[i + 1]?.clip ? pixels : pixels.slice()
     } else {
       result ??= new Uint8ClampedArray(w * h * 4)
       over(result, pixels, opacity, layer.blend, layer.clip ? base : undefined)

@@ -16,8 +16,14 @@ function draw() {
   try {
     const doc = editor.project
     const layer = doc.layers[0]
+    // A single layer may contain both pixels and editable paths.
     const rgba =
-      doc.layers.length === 1 && layer.visible && !layer.clip && layer.opacity === 1 && layer.pixels
+      doc.layers.length === 1 &&
+      layer.visible &&
+      !layer.clip &&
+      layer.opacity === 1 &&
+      !layer.shapes?.length &&
+      layer.pixels
         ? layer.pixels
         : compose(doc, false)
     paper.render(doc.width, doc.height, rgba, editor.selection)

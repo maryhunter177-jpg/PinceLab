@@ -159,6 +159,7 @@
   "needLayer": "Select a drawing layer inside or outside the folder.",
   "reorder": "Reorder layers",
   "mixedLayer": "Pixels and vectors on the same layer",
+  "mixedLabel": "Pixels + vector",
   "hasSelection": "Active selection",
   "pickHint": "Click the artwork to sample a color.",
   "moveHint": "Drag to move the selection, object or layer.",

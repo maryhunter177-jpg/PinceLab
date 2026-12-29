@@ -159,6 +159,7 @@
   "needLayer": "Selecione uma camada de desenho em vez da pasta.",
   "reorder": "Reordenar camadas",
   "mixedLayer": "Pixels e vetores na mesma camada",
+  "mixedLabel": "Pixels + vetor",
   "hasSelection": "Seleção ativa",
   "pickHint": "Clique no desenho para obter uma cor.",
   "moveHint": "Arraste para mover a seleção, o objeto ou a camada.",

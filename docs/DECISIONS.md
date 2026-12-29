@@ -21,3 +21,9 @@
 - A interface usa pt-BR, en-US e es, variáveis CSS e preferências locais. SVG preserva caminhos e omite raster e vetores recortados sobre bases raster ausentes. A distribuição externa continua suspensa até a revisão das licenças.
 
 - A solicitação adicional de vários formatos motivou **Salvar como…** com sete opções e acesso por Ctrl+Shift+S. A única opção que registra a revisão como salva é o projeto editável. Uma exportação de imagem deixa ativo o aviso de alterações pendentes.
+
+## Referências locais 0.2.1 · 28/12/2026
+
+- Arquivo local, imagem colada e arquivo solto sobre o editor usam a mesma prévia. O comando de importação trabalha sobre uma cópia. A camada de desenho vem selecionada por padrão para proteger o original durante o traçado.
+- A leitura usa WebView2, leitores locais em worker e, quando necessário, codecs já instalados no Windows. O comando nativo recebe bytes, sem acesso a caminhos arbitrários. Não há busca de imagens pela rede nem dependência de um conversor externo.
+- A prévia é reduzida. A confirmação usa a resolução original, com média ponderada por área na redução e interpolação bilinear na ampliação. As cores são ponderadas pelo alfa para evitar contornos de pixels transparentes. Os limites são verificados antes de inserir as camadas em uma única revisão.

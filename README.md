@@ -1,8 +1,19 @@
 # PinceLab para Windows
 
-## Estúdio de ilustração 0.2.0 · teste local
+## Estúdio de ilustração 0.2.1 · teste local
 
 Abra o atalho **PinceLab** da Área de Trabalho ou dê dois cliques em `artifacts\PinceLab.exe`. A janela inicia com uma folha branca de 1600 × 1200 px. Se a bancada antiga estiver aberta, feche essa janela e use o atalho novamente. O executável requer WebView2 e WebGL2.
+
+### Desenhar sobre uma referência
+
+1. Clique em **Importar imagem** (Ctrl+I), arraste um arquivo local para a folha ou cole uma imagem copiada (Ctrl+V). No navegador, escolha **Copiar imagem**. Um link sozinho não contém a imagem.
+2. Na prévia, reduza a **Escala** para diminuir o desenho mantendo as proporções. Arraste a imagem ou use as setas para posicioná-la. Para enxergar bem os seus traços, experimente **30% de opacidade**. A parte fora da folha será recortada ao confirmar.
+3. Deixe **Criar uma camada de desenho acima da imagem** marcado e clique em **Importar**. O pincel já estará ativo na camada vazia. Use o olho da camada de referência para escondê-la e conferir os traços.
+4. Salve o projeto em `.pincelab` para manter as camadas separadas. Para exportar apenas seu desenho, oculte a referência antes da exportação.
+
+É possível importar PNG, JPG, WebP, GIF, BMP, ICO, SVG, AVIF, TIFF e outros [formatos de imagem](docs/FILE_FORMAT.md). A importação cria uma cópia em pixels e preserva o arquivo original. Para editar todas as camadas de um projeto, use **Arquivo > Abrir projeto**.
+
+### Ferramentas e atalhos
 
 - Use **Arquivo > Novo** para trocar as dimensões ou começar com transparência. Em **Tela**, altere o tamanho da imagem, o tamanho da folha, a orientação ou o fundo. A barra rápida muda somente a visualização.
 - Selecione uma ferramenta à esquerda. Cada pincel mantém seus ajustes durante a sessão. A roda controla a matiz e o quadrado controla a saturação e o valor. Clique em uma amostra para escolher a cor primária e use Shift + clique para a secundária. O botão + adiciona uma cor à paleta local.
@@ -15,6 +26,7 @@ Abra o atalho **PinceLab** da Área de Trabalho ou dê dois cliques em `artifact
 | Atalho | Ação |
 | --- | --- |
 | Ctrl+N, Ctrl+O, Ctrl+S | Novo, abrir, salvar |
+| Ctrl+I, Ctrl+V | Importar arquivo de imagem ou colar imagem copiada |
 | Ctrl+Shift+S | Escolher o formato de saída |
 | Ctrl+Z, Ctrl+Y ou Ctrl+Shift+Z | Desfazer e refazer |
 | B, E, N, K, W, G | Pincel, borracha, lápis, caneta, aquarela, balde |

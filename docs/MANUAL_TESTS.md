@@ -65,6 +65,11 @@ Execute I1 a I4 em ambientes de teste independentes de **Windows 10 x64** e **Wi
 | I3 · PENDENTE-MANUAL | Guarde o hash de um registro exportado. Feche o aplicativo, instale uma versão posterior sobre a anterior e abra PinceLab pelo menu Iniciar. Verifique as associações de `.pincelab` e `.nanquim` em Aplicativos padrão. | A versão nova abre, o registro conserva o hash e as associações estão disponíveis. A abertura do conteúdo do projeto é verificada em A1. |
 | I4 · PENDENTE-MANUAL | Desinstale pelo painel de aplicativos do Windows. Confira a lista de aplicativos, os atalhos, a associação e o arquivo exportado. | O programa e seus atalhos são removidos. A associação não aponta para um executável ausente. Os arquivos do usuário permanecem intactos. |
 
+## Importação pelo Windows
+
+- **R1 · PENDENTE-MANUAL.** Arraste uma imagem de teste do Explorador para o estúdio. Reduza a escala, ajuste a opacidade e importe com a camada de desenho marcada. Desenhe e oculte a referência. Apenas o traço novo deve permanecer visível. Repita colando uma imagem copiada de outro aplicativo.
+- **R2 · PENDENTE-MANUAL.** Com e sem um codec HEIF instalado, importe uma fotografia HEIC de teste. Confira a prévia quando houver suporte e a preservação do documento em caso de falha.
+
 ## Arquivos do projeto a partir da fase 4
 
 - **A1 · PENDENTE-MANUAL.** Salve uma cópia de teste em `Ilustração de João\Céu azul.pincelab`, feche o aplicativo e abra o arquivo pelo Explorer em Windows 10 e 11. Verifique se o documento correto foi carregado com dimensões, pixels, ordem e propriedades das camadas preservados. Repita com a extensão de compatibilidade e após a atualização I3. Inclua objetos vetoriais quando a fase 6 estiver disponível.

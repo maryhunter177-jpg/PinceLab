@@ -2,6 +2,14 @@
 
 Leia a especificação integral antes de iniciar cada tarefa. A solicitação posterior de 28/12 pede integrar agora o estúdio, testar e substituir a versão local. A validação desta entrega usa os requisitos do pedido atualizado e não depende de publicação.
 
+## Importação 0.2.1 · entregue localmente em 28/12/2026
+
+O estúdio aceita arquivos de imagem por Ctrl+I, colagem e arrastar e soltar. A prévia ajusta escala proporcional, posição e opacidade. A confirmação cria a referência e, por padrão, seleciona uma camada de desenho separada. Veja os [formatos e limites](FILE_FORMAT.md).
+
+- Passaram as verificações de código e tipos, 137 testes TypeScript, 10 Rust e 18 Playwright sem janela visível. Os testes de importação conferiram pixels, histórico, isolamento entre camadas, erros, cancelamento e leitura de vários formatos. A cópia HTML foi testada offline.
+- Os builds de produção do frontend e do Tauri x64 foram concluídos. O executável em `artifacts/PinceLab.exe` confere com a versão 0.2.1 compilada e é o destino do atalho da Área de Trabalho. A versão anterior foi preservada em cópia de segurança. Nenhuma publicação foi feita.
+- Não houve abertura do aplicativo nativo nesta verificação. A integração manual com o Explorador, a área de transferência do Windows e codecs HEIF permanece em [testes manuais](MANUAL_TESTS.md).
+
 ## Estúdio 0.2 · versão local de teste
 
 1. Integração local do documento, entrada, histórico, interface, camadas e ferramentas.

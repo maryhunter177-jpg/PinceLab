@@ -67,7 +67,23 @@ O leitor limita a profundidade e a quantidade de estruturas antes de interpretar
 
 No Windows, a interface fornece apenas um nome sugerido. O aplicativo pede o destino em diálogo nativo e confirma a substituição de arquivos existentes. O Rust grava um arquivo temporário no mesmo diretório, sincroniza, confere o tamanho e compara os bytes com o conteúdo original antes da substituição. Ao gravar em um novo destino, preserva um eventual arquivo criado por outro processo durante a escrita. Cancelar o diálogo mantém o documento em memória. No navegador, a gravação usa o mecanismo de download e a confirmação final fica a cargo do navegador.
 
-## Imagens
+## Importar como camada
+
+Cada importação insere uma referência raster no topo da composição. A escala é proporcional às dimensões originais. Só os pixels dentro da folha entram no projeto. A opacidade continua editável no painel de camadas. Se solicitada, a camada vazia para desenho é criada na mesma operação de histórico. Cancelar a prévia preserva o documento.
+
+| Origem | Conteúdo lido |
+| --- | --- |
+| PNG, JPEG, WebP, GIF, BMP, ICO, AVIF e demais imagens compatíveis com o WebView2 | Uma imagem estática, sem animação. |
+| SVG | Imagem rasterizada. Scripts, animações SVG, objetos externos e referências de arquivo em href são recusados. Prefira um SVG autossuficiente. |
+| PSD | Imagem composta RGB de 8 bits por canal, versão 1, sem compressão ou com RLE PackBits. As camadas do Photoshop não são importadas individualmente. |
+| TIFF | Leitor interno para RGB e RGBA sem compressão. Outras variantes dependem dos decodificadores do Windows. |
+| TGA, QOI e Netpbm | Variantes compatíveis com o leitor interno, incluindo PBM, PGM e PPM (P1 a P6). |
+| HEIC, HEIF e outros formatos com codec instalado | O aplicativo Windows tenta ler a primeira imagem pelo Windows Imaging Component. A cópia HTML não possui esse recurso. |
+| Projeto `.pincelab` | Composição visível em uma única camada. Use Abrir projeto para recuperar a estrutura editável. |
+
+Importe um arquivo por vez, até 128 MiB (16 MiB para SVG), 8192 px em cada dimensão e 33.554.432 pixels no total. Os limites de memória e de camadas do projeto também se aplicam. O arquivo de origem não é alterado. Documentos PDF e formatos de projeto AI e CDR não têm leitor próprio.
+
+## Exportar imagens
 
 O PNG usa RGBA8 direto e indica espaço sRGB. O JPEG usa qualidade 0,95 e compõe a transparência sobre branco. A imagem é produzida a partir do documento sem os controles do editor.
 

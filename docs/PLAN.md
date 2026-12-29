@@ -2,6 +2,12 @@
 
 Leia a especificação integral antes de iniciar cada tarefa. A solicitação posterior de 28/12 pede integrar agora o estúdio, testar e substituir a versão local. A validação desta entrega usa os requisitos do pedido atualizado e não depende de publicação.
 
+## Linha com dois pontos · 0.2.8 local · 29/12/2026
+
+- Novas linhas guardam as variações de pressão separadas dos dois pontos editáveis. Puxar um trecho cria um ponto e Ctrl permite curvar. Os pontos já salvos permanecem intactos.
+- Passaram lint, tipos, 189 testes TypeScript e 12 Rust. No Playwright, 40 casos passaram na suíte e o caso restante passou na repetição após corrigir a expectativa de seleção ao desfazer. A Wacom física continua PENDENTE-MANUAL em [V2](MANUAL_TESTS.md).
+- Builds da interface e do Tauri concluídos. Executável 0.2.8 conferido por SHA-256 e atalho verificado. A versão pública permanece 0.2.7.
+
 ## Espessura vetorial por pressão 0.2.7 · 29/12/2026
 
 Linha captura a variação ao arrastar. Caneta Bézier registra a força máxima de cada toque no nó correspondente. A opção compartilhada **Pressão na espessura** fica salva localmente. Os testes verificam os pixels do traço, o perfil no projeto reaberto, as alças, o SVG, o mouse e a caneta simulada sem pressão.

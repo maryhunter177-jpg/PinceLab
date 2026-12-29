@@ -73,3 +73,7 @@ O envio das alterações até a versão 0.2.7 inclui código-fonte, testes e doc
 ## Instalador de teste 0.2.7 · 29/12/2026
 
 Após o pedido de disponibilização do instalador, a exceção para MPL-2.0, Unicode-3.0 e BlueOak-1.0.0 ficou limitada às versões inventariadas nesta publicação. O verificador padrão foi preservado. A versão de teste contém o instalador sem assinatura digital, os avisos, os pacotes de fontes MPL e as somas SHA-256. O download público foi comparado com o instalador local sem executá-lo.
+
+## Linha com dois pontos iniciais · 0.2.8 · 29/12/2026
+
+A ferramenta Linha separa os pontos editáveis das leituras de pressão. Ao inserir um ponto, a largura é interpolada no local e as amostras passam para os dois trechos correspondentes. A borracha recorta o perfil junto com a curva. A leitura preserva todos os nós existentes de projetos antigos, pois não há como distinguir os criados à mão dos que vieram da pressão. A ferramenta Caneta Bézier mantém um ponto por toque.

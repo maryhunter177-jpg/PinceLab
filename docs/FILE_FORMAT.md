@@ -59,6 +59,8 @@ A camada `raster` guarda em `pixels` uma string Base64 padrão com preenchimento
 
 A camada `vector` guarda uma lista `shapes` ordenada. Cada forma tem `id`, `closed` booleano, `stroke` e `fill` em `#RRGGBB` ou `null`, largura `width` entre 0 e 65.536 e pelo menos um nó em `nodes`. Cada nó contém `x` e `y` em pixels de documento. As alças opcionais `in` e `out` são pontos absolutos. Coordenadas são finitas entre −1.000.000 e 1.000.000. Pontos e nós podem incluir `pressure` entre 0 e 1. Há um limite de 20.000 formas e 250.000 nós por projeto.
 
+O PinceLab 0.2.8 pode guardar até 14 amostras de espessura em `pressureStops` no nó que inicia cada segmento. Cada amostra contém `t` estritamente crescente entre 0 e 1, sem incluir os extremos, e `pressure` entre 0 e 1. As amostras contam para o limite de nós e não são pontos editáveis. O último nó de um caminho aberto não tem segmento de saída. Arquivos antigos continuam legíveis. Para abrir projetos que usam esse campo, é necessário o PinceLab 0.2.8 ou superior.
+
 ### Grupo
 
 A camada `group` contém `children`, uma lista de camadas com a mesma estrutura. Tanto grupos quanto camadas vetoriais podem estar vazios.

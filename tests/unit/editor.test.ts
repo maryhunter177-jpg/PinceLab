@@ -87,7 +87,8 @@ describe('comandos do estúdio', () => {
     )
     await gesture('line', 'end', [{ x: 20.5, y: 3.7, pressure: 0 }], options)
     const line = editor.activeShape!
-    expect(line.nodes.map((n) => n.pressure ?? 1)).toEqual([0.2, 1, 0.25])
+    expect(line.nodes.map((n) => n.pressure ?? 1)).toEqual([0.2, 0.25])
+    expect(line.nodes[0].pressureStops).toEqual([{ t: 8.5 / Math.hypot(18, 0.2), pressure: 1 }])
     expect(line.nodes.every((n) => n.y === a.y)).toBe(true)
     const pixels = compose(editor.project)
     expect(pixels[(5 * 24 + 11) * 4 + 3]).toBe(255)

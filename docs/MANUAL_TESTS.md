@@ -84,7 +84,7 @@ Execute I1 a I4 em ambientes de teste independentes de **Windows 10 x64** e **Wi
 
 ## Pressão vetorial 0.2.7
 
-- **V2 · PENDENTE-MANUAL.** Na Wacom, com Windows Ink ligado, use Linha a 30 px na Camada 1. Comece de leve, pressione mais no meio e alivie. Verifique o afinamento dos extremos e repita com Shift. Arraste um ponto com Ctrl e confira a espessura após desfazer e refazer.
+- **V2 · PENDENTE-MANUAL.** Na Wacom, com Windows Ink ligado, use Linha a 30 px na Camada 1. Comece de leve, pressione mais no meio e alivie. Verifique o afinamento dos extremos e a presença de apenas dois pontos. Repita com Shift. Salve e reabra. Puxe o meio com Ctrl e confira se surge um único ponto novo com duas alças. Verifique a espessura após desfazer e refazer.
 - **V3 · PENDENTE-MANUAL.** Na Caneta Bézier, marque três pontos com forças diferentes e arraste para formar alças. Finalize com Enter. Compare a folha, o projeto reaberto e o SVG. Desative Pressão na espessura e confira a largura fixa dos traços novos. Repita com mouse e com a pressão do driver desativada. Confira os atalhos dos botões laterais.
 
 ## Importação pelo Windows

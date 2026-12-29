@@ -33,6 +33,27 @@ function fixture(): Project {
 }
 
 describe('projetos .pincelab', () => {
+  it('preserva amostras internas de largura e recusa perfis inválidos', async () => {
+    const doc = fixture()
+    const nodes = doc.layers[1].children![0].shapes![0].nodes
+    const stop = { t: 0.4, pressure: 0.8 }
+    nodes[0].pressureStops = [stop]
+    expect(await decodeProject(text(await encodeProject(doc)))).toStrictEqual(doc)
+    for (const invalid of [
+      [],
+      [stop, stop],
+      [{ ...stop, t: 1 }],
+      [{ ...stop, pressure: 2 }],
+      Array(15).fill(stop),
+    ]) {
+      nodes[0].pressureStops = invalid
+      await expect(encodeProject(doc)).rejects.toThrow('file')
+    }
+    delete nodes[0].pressureStops
+    nodes[1].pressureStops = [stop]
+    await expect(encodeProject(doc)).rejects.toThrow('file')
+  })
+
   it('mantém camadas, grupos, curvas e cada canal mesmo sob alfa zero', async () => {
     const doc = fixture()
     const bytes = await encodeProject(doc)

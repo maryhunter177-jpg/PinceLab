@@ -32,7 +32,7 @@ function vector(shape: Shape): string {
   if (stroke === 'none' || shape.width <= 0) {
     return fill === 'none' ? '' : `<path d="${path}" fill="${fill}"/>`
   }
-  if (shape.nodes.some((node) => node.pressure !== undefined && node.pressure !== 1)) {
+  if (shape.nodes.some((node) => node.pressureStops || (node.pressure ?? 1) !== 1)) {
     const body = fill === 'none' ? '' : `<path d="${path}" fill="${fill}"/>`
     const contours = Array.from(
       outline(flatten(shape), shape.width),

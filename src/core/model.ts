@@ -6,6 +6,8 @@ export interface Point {
 export interface PathNode extends Point {
   in?: Point
   out?: Point
+  /** Interior width samples on the outgoing segment, independent of its editable anchors. */
+  pressureStops?: { t: number; pressure: number }[]
 }
 export interface Shape {
   id: string

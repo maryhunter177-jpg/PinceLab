@@ -1,5 +1,6 @@
 import type { PathNode, Point, Shape } from '../../core/model'
-import { hitShape } from './geometry'
+import { hitShape, pressurePieces } from './geometry'
+import { pressureAt, slicePressure } from './pressure'
 
 type Interval = { from: number; to: number }
 
@@ -114,9 +115,13 @@ function fragment(nodes: PathNode[], from: number, to: number) {
         const start = { ...a }
         delete start.in
         result.push(start)
-      } else if (a.out) result[result.length - 1].out = a.out
+      } else {
+        if (a.out) result[result.length - 1].out = a.out
+        if (a.pressureStops) result[result.length - 1].pressureStops = a.pressureStops
+      }
       const end = { ...d }
       delete end.out
+      delete end.pressureStops
       result.push(end)
       continue
     }
@@ -130,12 +135,13 @@ function fragment(nodes: PathNode[], from: number, to: number) {
     }
     function node(t: number): PathNode {
       const p = a.out || d.in ? blossom(t, t, t) : mix(a, d, t)
-      if (a.pressure !== undefined || d.pressure !== undefined)
-        p.pressure = (1 - t) * (a.pressure ?? 1) + t * (d.pressure ?? 1)
+      if (a.pressureStops || a.pressure !== undefined || d.pressure !== undefined)
+        p.pressure = pressureAt(a, d, t)
       return p
     }
     if (!result.length) result.push(node(u))
     const first = result[result.length - 1]
+    slicePressure(first, a, u, v)
     const last = node(v)
     if (a.out || d.in) {
       if (u !== 0 || a.out) first.out = blossom(u, u, v)
@@ -166,23 +172,26 @@ export function eraseVectors(shapes: Shape[], a: Point, b: Point, radius: number
       (nodes.length === 1 && !closed && half && eraser.inside(nodes[0], widthAt(nodes[0])))
     if (!eraseWhole) {
       for (let i = 0; i < count; i++) {
-        const start = nodes[i]
-        const end = nodes[(i + 1) % nodes.length]
         // An open filled path has an implicit straight closing edge without stroke.
         const closingFill = !closed && i === nodes.length - 1
-        const curved = !closingFill && (start.out || end.in)
-        eraser.clip(
-          cuts,
-          start,
-          curved ? (start.out ?? start) : mix(start, end, 1 / 3),
-          curved ? (end.in ?? end) : mix(start, end, 2 / 3),
-          end,
-          closingFill ? 0 : widthAt(start),
-          closingFill ? 0 : widthAt(end),
-          i,
-          i + 1,
-          0,
-        )
+        for (const { a: start, d: end, from, to } of pressurePieces(
+          nodes[i],
+          nodes[(i + 1) % nodes.length],
+        )) {
+          const curved = !closingFill && (start.out || end.in)
+          eraser.clip(
+            cuts,
+            start,
+            curved ? (start.out ?? start) : mix(start, end, 1 / 3),
+            curved ? (end.in ?? end) : mix(start, end, 2 / 3),
+            end,
+            closingFill ? 0 : widthAt(start),
+            closingFill ? 0 : widthAt(end),
+            i + from,
+            i + to,
+            0,
+          )
+        }
         if (fill && cuts.length) break
       }
     }

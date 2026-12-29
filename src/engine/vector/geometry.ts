@@ -1,4 +1,5 @@
 import type { PathNode, Point, Shape } from '../../core/model'
+import { subdivide } from './edit'
 
 type Style = Pick<Shape, 'stroke' | 'fill' | 'width'>
 const kappa = (4 * (Math.SQRT2 - 1)) / 3
@@ -62,13 +63,41 @@ function cubic(output: Point[], a: Point, b: Point, c: Point, d: Point, depth: n
   cubic(output, m, bcd, cd, d, depth + 1)
 }
 
+// Temporary pieces for drawing and erasing. The editable path stays unchanged.
+export function* pressurePieces(start: PathNode, end: PathNode) {
+  let a = start
+  let d = end
+  let from = 0
+  for (const { t, pressure } of start.pressureStops ?? []) {
+    const u = (t - from) / (1 - from)
+    if (a.out || d.in) {
+      const split = subdivide(a, d, u)
+      const mid = { ...split.point, pressure }
+      yield { a: { ...a, out: split.ab }, d: { ...mid, in: split.left }, from, to: t }
+      a = { ...mid, out: split.right }
+      d = { ...d, in: split.cd }
+    } else {
+      const mid: PathNode = { x: a.x + u * (d.x - a.x), y: a.y + u * (d.y - a.y), pressure }
+      yield { a, d: mid, from, to: t }
+      a = mid
+    }
+    from = t
+  }
+  yield { a, d, from, to: 1 }
+}
+
 export function flatten({ nodes, closed }: Shape): Point[] {
   if (!nodes.length) return []
   const points: Point[] = [nodes[0]]
   for (let i = 1; i < nodes.length + Number(closed); i++) {
     const a = nodes[i - 1]
     const b = nodes[i % nodes.length]
-    if (a.out || b.in) cubic(points, a, a.out ?? a, b.in ?? b, b, 0)
+    if (a.pressureStops) {
+      for (const { a: start, d: end } of pressurePieces(a, b)) {
+        if (start.out || end.in) cubic(points, start, start.out ?? start, end.in ?? end, end, 0)
+        else points.push(end)
+      }
+    } else if (a.out || b.in) cubic(points, a, a.out ?? a, b.in ?? b, b, 0)
     else points.push(b)
   }
   return points

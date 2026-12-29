@@ -1,10 +1,11 @@
 import type { PathNode, Point, Shape } from '../../core/model'
+import { pressureAt, slicePressure } from './pressure'
 
 function lerp(a: Point, b: Point, t: number): Point {
   return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }
 }
 
-function subdivide(a: PathNode, d: PathNode, t: number) {
+export function subdivide(a: PathNode, d: PathNode, t: number) {
   const b = a.out ?? a
   const c = d.in ?? d
   const ab = lerp(a, b, t)
@@ -102,10 +103,11 @@ export function splitAt(
     for (const t of projections(a, d, p)) {
       const node = a.out || d.in ? subdivide(a, d, t).point : lerp(a, d, t)
       const distance = Math.hypot(p.x - node.x, p.y - node.y)
-      const pressure = (1 - t) * (a.pressure ?? 1) + t * (d.pressure ?? 1)
+      const pressure = pressureAt(a, d, t)
       if (distance > margin + radius * Math.max(0, Math.min(1, pressure)) + 1e-9) continue
       if (best && best.distance <= distance) continue
-      if (a.pressure !== undefined || d.pressure !== undefined) node.pressure = pressure
+      if (a.pressureStops || a.pressure !== undefined || d.pressure !== undefined)
+        node.pressure = pressure
       best = { i, t, distance, node }
     }
   }
@@ -126,6 +128,11 @@ export function splitAt(
     if (d.in) edited[next] = { ...d, in: cd }
     node.in = left
     node.out = right
+  }
+  if (a.pressureStops) {
+    edited[i] = { ...edited[i] }
+    slicePressure(edited[i], a, 0, t)
+    slicePressure(node, a, t, 1)
   }
   edited.splice(i + 1, 0, node)
   return { shape: { ...shape, nodes: edited }, index: i + 1 }

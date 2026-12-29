@@ -47,8 +47,7 @@ export class LinePressure {
     }
     samples.push({ distance, pressure })
     const stops = [0, samples.length - 1]
-    // Retain the strongest deviations from linear interpolation first. Leave
-    // enough room between anchors to pick them with the node tool.
+    // Retain the strongest deviations first, ignoring sub-spacing pressure noise.
     const spacing = 6 / this.scale
     while (stops.length < 16) {
       let error = 0.04
@@ -72,9 +71,36 @@ export class LinePressure {
       if (!best) break
       stops.splice(insert, 0, best)
     }
-    return stops.map((i) => {
-      const t = samples[i].distance / distance
-      return anchor({ x: this.start.x + dx * t, y: this.start.y + dy * t }, samples[i].pressure)
-    })
+    const start = anchor(this.start, samples[0].pressure)
+    if (stops.length > 2) {
+      start.pressureStops = stops.slice(1, -1).map((i) => ({
+        t: samples[i].distance / distance,
+        pressure: Math.max(0.05, samples[i].pressure),
+      }))
+    }
+    return [start, anchor(end, pressure)]
   }
+}
+
+export function pressureAt(a: PathNode, d: PathNode, t: number) {
+  let from = 0
+  let value = a.pressure ?? 1
+  for (const stop of a.pressureStops ?? []) {
+    if (t === stop.t) return stop.pressure
+    if (t < stop.t) return value + ((t - from) / (stop.t - from)) * (stop.pressure - value)
+    from = stop.t
+    value = stop.pressure
+  }
+  if (t === 1) return d.pressure ?? 1
+  const fraction = (t - from) / (1 - from)
+  return (1 - fraction) * value + fraction * (d.pressure ?? 1)
+}
+
+/** Remap the retained samples when a segment is split or partly erased. */
+export function slicePressure(target: PathNode, a: PathNode, from: number, to: number) {
+  const stops = a.pressureStops
+    ?.filter(({ t }) => t > from && t < to)
+    .map(({ t, pressure }) => ({ t: (t - from) / (to - from), pressure }))
+  if (stops?.length) target.pressureStops = stops
+  else delete target.pressureStops
 }

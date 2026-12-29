@@ -32,11 +32,27 @@ function color(value: unknown) {
   check(value === null || (typeof value === 'string' && /^#[a-f0-9]{6}$/i.test(value)))
 }
 function point(value: unknown, node: boolean) {
-  record(value, node ? ['x', 'y', 'pressure', 'in', 'out'] : ['x', 'y', 'pressure'])
+  record(
+    value,
+    node ? ['x', 'y', 'pressure', 'in', 'out', 'pressureStops'] : ['x', 'y', 'pressure'],
+  )
   check(inRange(value.x, -1_000_000, 1_000_000) && inRange(value.y, -1_000_000, 1_000_000))
   if (value.pressure !== undefined) check(inRange(value.pressure, 0, 1))
   if (value.in !== undefined) point(value.in, false)
   if (value.out !== undefined) point(value.out, false)
+  if (value.pressureStops !== undefined) {
+    const stops = value.pressureStops
+    check(Array.isArray(stops) && stops.length > 0 && stops.length <= 14)
+    let previous = 0
+    for (const stop of stops) {
+      record(stop, ['t', 'pressure'])
+      check(inRange(stop.t, 0, 1) && stop.t > previous && stop.t < 1)
+      check(inRange(stop.pressure, 0, 1))
+      previous = stop.t
+    }
+    return stops.length
+  }
+  return 0
 }
 
 // Complete the structural pass and total decoded size calculation before inflating any layer.
@@ -109,7 +125,12 @@ function validate(doc: unknown, wire: boolean) {
           check(Array.isArray(shape.nodes) && shape.nodes.length > 0)
           nodeCount += shape.nodes.length
           check(nodeCount <= maxNodes)
-          for (const p of shape.nodes) point(p, true)
+          for (const [index, p] of shape.nodes.entries()) {
+            const samples = point(p, true)
+            check(!samples || shape.closed || index < shape.nodes.length - 1)
+            nodeCount += samples
+            check(nodeCount <= maxNodes)
+          }
         }
       }
     }

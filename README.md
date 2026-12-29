@@ -37,7 +37,7 @@ Com **Linha**, arraste no espaço vazio com a ponta ou o botão esquerdo para co
 
 Selecione **Linha** ou **Caneta Bézier**. Para perceber a diferença, experimente **Espessura** de 30 px com **Pressão na espessura** marcada. Esse valor define a largura máxima.
 
-- Em **Linha**, comece de leve, aumente a força no meio do arraste e alivie antes de levantar a ponta. A reta ganha pontos editáveis nas principais mudanças de espessura.
+- Em **Linha**, comece de leve, aumente a força no meio do arraste e alivie antes de levantar a ponta. A partir da versão 0.2.8, a linha começa com dois pontos editáveis, um em cada ponta. Puxe o traço para criar um ponto onde quiser. Segure **Ctrl** ao puxar para curvar.
 - Em **Caneta Bézier**, toque de leve no primeiro ponto, pressione com mais força no segundo e suavize no terceiro. Arraste para ajustar as alças e pressione **Enter** para terminar. A curva varia suavemente de largura entre os pontos.
 - Desmarque **Pressão na espessura** para usar largura fixa nos próximos traços. A preferência fica salva. Mouse e caneta sem leitura de pressão usam a espessura definida no controle.
 

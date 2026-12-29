@@ -67,6 +67,16 @@ try {
     const undo = page.getByTestId('action-undo').first()
     await expect(paper).toBeVisible()
     await expect(undo).toBeDisabled()
+    await page.getByTestId('menu-file').click()
+    await page.getByTestId('action-saveAs').click()
+    const formats = await page
+      .getByTestId('format')
+      .locator('option')
+      .evaluateAll((options) => options.map((option) => option.value))
+    expect(formats).toEqual(['pincelab', 'png', 'jpg', 'webp', 'bmp', 'tiff', 'svg'])
+    await snapshot('windows-formats')
+    await page.keyboard.press('Escape')
+    await expect(page.getByTestId('format')).toHaveCount(0)
     const before = await paper.screenshot()
     await paper.evaluate((canvas) => {
       const r = canvas.getBoundingClientRect()
@@ -184,6 +194,7 @@ try {
     const report = {
       trace,
       app: appName,
+      formats,
       engine: await diagnostics.getByTestId('status').getAttribute('title'),
       device: await diagnostics.getByTestId('device').textContent(),
       invalidExport: result,

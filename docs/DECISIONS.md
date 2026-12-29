@@ -11,3 +11,13 @@
 - Conforme [Pointer Events](https://www.w3.org/TR/pointerevents3/), consumir o evento bruto ou o movimento, escolhendo apenas um. A lista coalescida substitui o evento pai. A caneta tem prioridade sobre o toque, e a ponta borracha permanece fixa até o fim do contato. Perda de foco ou captura descarta a operação em andamento.
 - No [worker do Vite](https://vite.dev/guide/features.html#web-workers), usar cápsulas com largura proporcional à pressão em um framebuffer RGBA16F. Sem suporte, usar RGBA8. A bancada guarda os segmentos na CPU e redesenha ao mudar DPI ou restaurar o contexto. Esses segmentos não são um documento raster. Um teste longo acumula geometria até a limpeza da área. O histórico de amostras do log tem limite próprio.
 - Quando já há dois lotes aguardando retorno, reunir movimentos em um único envio posterior. Preservar as amostras e a ordem entre início e fim. A interface recebe no máximo dez atualizações periódicas por segundo, sem passar a entrada de desenho pelo React. Registrar os tempos até o envio à GPU e até o retorno à janela separadamente.
+
+## Estúdio local 0.2.0 · 28/12/2026
+
+- O pedido atualizado antecipou o estúdio e sua entrega local. O diagnóstico anterior permanece acessível em Ajuda, com sessão de entrada e worker próprios. A interface principal fica inerte durante a medição.
+- O editor recebe comandos versionados e lotes de coordenadas transferíveis. A composição e o traçado raster/vetorial são processados em CPU no worker. O WebGL2 apresenta os pixels e o limite da seleção no OffscreenCanvas. A miniatura recebe uma cópia reduzida. O fundo do papel é independente da interface e da arte.
+- O histórico compartilha as camadas inalteradas e copia os pixels editados. Limites de 201 estados e 512 MiB de buffers raster no histórico. O documento permite até 8192 px por lado, 128 camadas, 12 níveis e 384 MiB de pixels raster. Imagens grandes e muitas camadas exigem mais memória transitória e podem reduzir a fluidez.
+- O projeto usa JSON versionado e RGBA comprimido por camada. Ver [formato](FILE_FORMAT.md). O Rust permite acesso aos destinos selecionados no diálogo do Windows, valida nome e tamanho e grava em temporário antes de substituir. O fechamento com alterações pede uma decisão.
+- A interface usa pt-BR, en-US e es, variáveis CSS e preferências locais. SVG preserva caminhos e omite raster e vetores recortados sobre bases raster ausentes. A distribuição externa continua suspensa até a revisão das licenças.
+
+- A solicitação adicional de vários formatos motivou **Salvar como…** com sete opções e acesso por Ctrl+Shift+S. A única opção que registra a revisão como salva é o projeto editável. Uma exportação de imagem deixa ativo o aviso de alterações pendentes.

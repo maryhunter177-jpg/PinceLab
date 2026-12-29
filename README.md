@@ -1,18 +1,30 @@
 # PinceLab para Windows
 
-Versão local de teste da Fase 0. O programa serve para verificar a caneta e o traço. **O papel é temporário.** Fechar a janela descarta o desenho. O log é um arquivo de diagnóstico. Esta versão ainda não cria projetos nem exporta a arte.
+## Estúdio de ilustração 0.2.0 · teste local
 
-## Como testar neste PC
+Abra o atalho **PinceLab** da Área de Trabalho ou dê dois cliques em `artifacts\PinceLab.exe`. A janela inicia com uma folha branca de 1600 × 1200 px. Se a bancada antiga estiver aberta, feche essa janela e use o atalho novamente. O executável requer WebView2 e WebGL2.
 
-1. Abra `artifacts\PinceLab.exe` com dois cliques. O Windows precisa do WebView2. Se faltar, o instalador NSIS em `src-tauri\target\release\bundle\nsis` pode baixar o componente durante a instalação.
-2. Ative **Windows Ink** nas configurações do driver da mesa e reabra o programa. Confirme que o indicador **WebGL2 ativo** está verde.
-3. Faça um traço leve e aumente a força aos poucos. Em **Leituras**, confira se aparece **Caneta**, se a pressão varia e se o traço engrossa. Com o mouse, a pressão de contato é sempre 100%.
-4. Incline a ponta, pressione os botões e experimente a ponta borracha, se disponível. Tire o foco com Alt+Tab no meio de um traço para testar o cancelamento.
-5. Clique em **Exportar log** para gravar um JSON na pasta Downloads. O programa mostra o caminho salvo. Use **Limpar** para reiniciar a medição. Esc cancela o diálogo, Tab muda o foco e Enter ativa o botão selecionado.
+- Use **Arquivo > Novo** para trocar as dimensões ou começar com transparência. Em **Tela**, altere o tamanho da imagem, o tamanho da folha, a orientação ou o fundo. A barra rápida muda somente a visualização.
+- Selecione uma ferramenta à esquerda. Cada pincel mantém seus ajustes durante a sessão. A roda controla a matiz e o quadrado controla a saturação e o valor. Clique em uma amostra para escolher a cor primária e use Shift + clique para a secundária. O botão + adiciona uma cor à paleta local.
+- Para uma curva, pressione P, clique para adicionar nós e arraste para criar alças. Clique no primeiro nó para fechar ou pressione Enter para terminar. Esc cancela o caminho em construção. Pressione A para selecionar a curva e arrastar nós ou alças. O contorno usa a cor primária, e o preenchimento usa a secundária.
+- Ao alternar entre ferramentas raster e vetoriais, o primeiro traço cria uma camada compatível quando necessário. Dê dois cliques no nome para renomear. O botão da pasta envolve a camada ativa. Com a pasta selecionada, novas camadas entram nela. As setas movem camadas e permitem entrar na pasta logo abaixo ou sair dela. O recorte usa a transparência da base inferior.
+- Para mover parte de uma camada raster, selecione com laço, retângulo ou varinha e arraste com V. Use Ctrl+T para alterar escala, ângulo e deslocamento. A varinha usa a composição visível e o balde usa a camada ativa.
+- **Arquivo > Salvar projeto** abre o seletor de destino. O arquivo `.pincelab` mantém pixels, curvas, grupos e propriedades das camadas. Salve antes de encerrar. O histórico e as seleções são temporários. Use **Arquivo > Salvar como…** (Ctrl+Shift+S) para escolher o formato. PNG, WebP e TIFF aceitam transparência. JPG e BMP usam fundo branco. SVG inclui somente os vetores visíveis exportáveis. O menu Abrir aceita projetos `.pincelab`.
+- **Ajuda > Diagnóstico da caneta** abre a bancada à parte. Fechar a bancada preserva o projeto. Somente os traços na bancada são temporários. Ative Windows Ink no driver para medir pressão variável. Mouse e caneta sem leitura usam pressão integral no estúdio.
 
-O log guarda coordenadas, pressão, botões, tempos e inclinação. As amostras podem revelar a forma dos gestos. Nenhuma informação é enviada automaticamente. O atalho de diagnóstico **?** na barra superior abre as orientações sobre a mesa. O adaptador WinTab só será avaliado após uma falha confirmada em hardware.
+| Atalho | Ação |
+| --- | --- |
+| Ctrl+N, Ctrl+O, Ctrl+S | Novo, abrir, salvar |
+| Ctrl+Shift+S | Escolher o formato de saída |
+| Ctrl+Z, Ctrl+Y ou Ctrl+Shift+Z | Desfazer e refazer |
+| B, E, N, K, W, G | Pincel, borracha, lápis, caneta, aquarela, balde |
+| X, Alt + clique, [ e ] | Trocar cores, amostrar e ajustar tamanho |
+| Espaço + arrastar, roda, Ctrl+0, H | Navegar, ampliar, ajustar à janela e espelhar a vista |
+| Shift + arrastar | Traço reto ou proporções restritas nas formas |
+| M, L, V, Ctrl+T, Ctrl+D | Retângulo de seleção, laço, mover, transformar, desmarcar |
+| P, A, U | Bézier, nós e forma retangular |
 
-A cópia avulsa `artifacts\Teste offline.html`, quando disponível, abre no Edge ou Chrome sem servidor. O navegador controla o destino do download. Use o executável para validar o WebView2. Para recriar a cópia avulsa, execute `pnpm build` e depois `node scripts/preview.mjs`.
+O tema, idioma e paleta ficam no armazenamento local. A cópia avulsa `artifacts\Teste offline.html` pode ser recriada com `pnpm build` e `node scripts/preview.mjs`. No navegador os arquivos são baixados pelo gerenciador de downloads.
 
 ## Desenvolvimento
 

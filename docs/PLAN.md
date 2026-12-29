@@ -1,6 +1,21 @@
 # PinceLab · Plano de entrega
 
-Leia a especificação integral antes de iniciar cada tarefa. As fases são sequenciais. Só abrir a próxima após comprovar o portão e registrar o resultado de `pnpm check`.
+Leia a especificação integral antes de iniciar cada tarefa. A solicitação posterior de 28/12 pede integrar agora o estúdio, testar e substituir a versão local. A validação desta entrega usa os requisitos do pedido atualizado e não depende de publicação.
+
+## Estúdio 0.2 · versão local de teste
+
+1. Integração local do documento, entrada, histórico, interface, camadas e ferramentas.
+2. Projeto JSON, exportações e diagnóstico secundário.
+3. Verificações funcionais e visuais, build Windows e validação do atalho. A distribuição continua suspensa.
+
+### Validação em 28/12/2026
+
+- Passaram `npm run build`, `pnpm check` e `pnpm tauri build`. Foram 113 testes TypeScript, 7 Rust e 14 Playwright. PNG, WebP, BMP e TIFF foram decodificados em testes. O projeto híbrido foi salvo e reaberto no navegador. A cópia HTML passou no teste offline.
+- A versão 0.2.0 em `artifacts/PinceLab.exe` foi comparada ao binário final por SHA-256. O atalho da Área de Trabalho aponta para esse destino sem argumentos. A versão anterior foi preservada na pasta local de ferramentas.
+- Uma compilação intermediária desenhou no WebView2 e gravou um projeto com o traço simulado. O diálogo do Windows escolheu Documentos em vez da pasta temporária. O arquivo foi identificado e movido para a pasta de teste. Após a solicitação do usuário, os ensaios com janelas foram encerrados. O executável final com sete formatos não foi aberto. Não iniciar outras janelas de teste sem solicitação do usuário.
+- PENDENTE-MANUAL para mesa física, reabertura via seletor nativo, interoperabilidade em outros editores e desempenho sob carga. Não publicar.
+
+## Plano original e situação anterior à integração
 
 | Fase | Estado | Entrega e condição de saída |
 | --- | --- | --- |
@@ -23,4 +38,4 @@ A pasta recebida estava vazia. Especificação original preservada byte a byte. 
 - `pnpm check` passou no Windows x64, incluindo 23 testes TypeScript, 3 Rust e 5 Playwright. A suíte inclui ensaios de pixels nos dois formatos, pressão, ponta borracha, perda de foco e exportação. Em teste nativo, foi detectada uma reta ao interromper um gesto com um movimento sem botão longe do último contato. A correção encerra o gesto sem incluir a coordenada de aproximação.
 - O instalador NSIS foi gerado localmente. O fluxo de CI está inativo até acionamento manual. O resultado local não registra uma execução remota. Nenhuma publicação ou instalação foi feita.
 - [Relatório de diagnóstico](DIAGNOSTICO.md), [decisões](DECISIONS.md), [testes físicos pendentes](MANUAL_TESTS.md) e [impedimentos de licença](LICENCAS.md).
-- O portão integral da Fase 0 permanece aberto. Não avançar para as fases 1 a 7 com base somente nesta avaliação. A bancada ainda não salva projetos nem oferece as ferramentas do editor final.
+- A versão 0.1 era apenas uma bancada local de diagnóstico. O usuário autorizou explicitamente a substituição pelo estúdio sem publicação.

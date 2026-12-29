@@ -8,7 +8,13 @@ Registre data, versão do aplicativo, commit, origem e SHA-256 do instalador, ve
 
 Use desenhos de teste. Os registros podem conter coordenadas e horários que permitem reconstruir gestos. Guarde os arquivos localmente e revise o conteúdo antes de compartilhá-los.
 
+## Estúdio de ilustração 0.2.0
+
+Abra o estúdio e varie a pressão sobre a folha. Compare as opções de tamanho e opacidade por pressão. Experimente o verso da caneta, a perda de foco, o retorno ao editor e o uso com Windows Ink desligado. Teste em escalas de monitor diferentes. Salve um projeto com camadas e confira o resultado reaberto. Compare o SVG no Inkscape.
+
 ## Diagnóstico da caneta
+
+Abra **Ajuda > Diagnóstico da caneta**.
 
 Execute em uma Wacom e em pelo menos uma Huion ou XP-Pen. Registre cada combinação separadamente. Se um recurso físico estiver ausente, anote a limitação e mantenha o teste pendente até usar um modelo compatível.
 

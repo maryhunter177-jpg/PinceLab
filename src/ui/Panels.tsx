@@ -123,6 +123,13 @@ export function Tools({ settings: s, brush, choose, set, act, doc, send }: Optio
               unit=" px"
               onChange={(weight) => set({ weight })}
             />
+            {(tool === 'line' || tool === 'bezier') && (
+              <Check
+                label="vectorPressure"
+                checked={s.vectorPressure}
+                change={(vectorPressure) => set({ vectorPressure })}
+              />
+            )}
             <div className="checks">
               <Check
                 label="stroke"

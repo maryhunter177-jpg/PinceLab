@@ -19,7 +19,6 @@ import {
   paintTools,
   vectorTools,
   type Layer,
-  type PathNode,
   type Point,
   type Project,
   type Settings,
@@ -34,6 +33,7 @@ import { compose } from '../compositor'
 import { Stroke, fillPixels, floodMask, shapeMask } from '../raster'
 import { makeShape, hitShape, svg } from '../vector'
 import { dragNode, nodeTarget } from '../vector/nodeDrag'
+import { anchor, LinePressure } from '../vector/pressure'
 import { decodeProject, encodeImage, encodeProject } from '../files'
 
 type Send = (data: Reply, transfer?: Transferable[]) => void
@@ -410,22 +410,28 @@ export class Editor {
     } else if (tool === 'bezier') {
       const old = this.building && current ? current : null
       const close = !!old && old.nodes.length > 2 && gap(old.nodes[0], p) < radius
+      let peak = s.vectorPressure ? (p.pressure ?? 0) : 0
+      const node = anchor(p, peak)
       shape = old
-        ? { ...old, closed: close, nodes: close ? old.nodes : [...old.nodes, point(p)] }
-        : { ...style(s), id: uid(), closed: false, nodes: [point(p)] }
+        ? { ...old, closed: close, nodes: close ? old.nodes : [...old.nodes, node] }
+        : { ...style(s), id: uid(), closed: false, nodes: [node] }
       building = !close
       const original = shape
       drag = (q) => {
-        if (close || gap(p, q) < 2 / s.scale) return original
-        const n: PathNode = {
-          ...point(p),
-          out: point(q),
-          in: { x: 2 * p.x - q.x, y: 2 * p.y - q.y },
+        if (close) return original
+        // Peak force belongs to the anchor, independent of the handle length.
+        if (s.vectorPressure) peak = Math.max(peak, q.pressure ?? 0)
+        const n = anchor(p, peak)
+        if (gap(p, q) >= 2 / s.scale) {
+          n.out = point(q)
+          n.in = { x: 2 * p.x - q.x, y: 2 * p.y - q.y }
         }
         return { ...original, nodes: [...original.nodes.slice(0, -1), n] }
       }
     } else if (tool === 'line' || tool === 'rectangle' || tool === 'ellipse') {
+      const profile = tool === 'line' && s.vectorPressure ? new LinePressure(p, s.scale) : null
       shape = makeShape(tool, p, p, style(s))
+      if (profile) shape.nodes = profile.nodes(p)
       const id = shape.id
       drag = (q) => {
         if (s.straight) {
@@ -433,12 +439,13 @@ export class Editor {
             y = q.y - p.y
           if (tool === 'line') {
             const a = (Math.round((Math.atan2(y, x) * 4) / Math.PI) * Math.PI) / 4
-            q = { x: p.x + Math.cos(a) * gap(q, p), y: p.y + Math.sin(a) * gap(q, p) }
+            q = { ...q, x: p.x + Math.cos(a) * gap(q, p), y: p.y + Math.sin(a) * gap(q, p) }
           } else {
             const size = Math.max(Math.abs(x), Math.abs(y))
             q = { x: p.x + Math.sign(x || 1) * size, y: p.y + Math.sign(y || 1) * size }
           }
         }
+        if (profile) return { ...shape, nodes: profile.nodes(q) }
         return { ...makeShape(tool, p, q, style(s)), id }
       }
     } else return
@@ -537,7 +544,12 @@ export class Editor {
         pressure:
           data[i + 2] > 0
             ? Math.min(data[i + 2], 1)
-            : ((c.phase === 'end' ? this.lastPoint?.pressure : 1) ?? 1),
+            : c.settings.vectorPressure &&
+                (c.settings.tool === 'line' || c.settings.tool === 'bezier')
+              ? c.phase === 'start' && !i
+                ? 0
+                : (this.lastPoint?.pressure ?? 0)
+              : ((c.phase === 'end' ? this.lastPoint?.pressure : 1) ?? 1),
       }
       if (c.phase === 'start' && !i) {
         if (this.gesture) this.abort()

@@ -82,6 +82,11 @@ Execute I1 a I4 em ambientes de teste independentes de **Windows 10 x64** e **Wi
 - **C2 · PENDENTE-MANUAL.** Crie duas camadas pelos botões. Segure o nome de uma delas com a ponta da caneta e solte acima e abaixo da outra. Confira o indicador, o cancelamento com Esc, a rolagem em uma lista longa e a restauração da ordem com Ctrl+Z.
 - **C3 · PENDENTE-MANUAL.** Com a caneta física, use Linha em preto a 70% de zoom. Trace duas diagonais separadas na Camada 1. Confira as duas na folha e no navegador, inclusive ao trocar para Pincel. Verifique a indicação Pixels + vetor, o olho da camada e a cor durante a edição de nós. Crie uma camada vazia e desfaça a criação. Os dois traços devem permanecer visíveis.
 
+## Pressão vetorial 0.2.7
+
+- **V2 · PENDENTE-MANUAL.** Na Wacom, com Windows Ink ligado, use Linha a 30 px na Camada 1. Comece de leve, pressione mais no meio e alivie. Verifique o afinamento dos extremos e repita com Shift. Arraste um ponto com Ctrl e confira a espessura após desfazer e refazer.
+- **V3 · PENDENTE-MANUAL.** Na Caneta Bézier, marque três pontos com forças diferentes e arraste para formar alças. Finalize com Enter. Compare a folha, o projeto reaberto e o SVG. Desative Pressão na espessura e confira a largura fixa dos traços novos. Repita com mouse e com a pressão do driver desativada. Confira os atalhos dos botões laterais.
+
 ## Importação pelo Windows
 
 - **R1 · PENDENTE-MANUAL.** Arraste uma imagem de teste do Explorador para o estúdio. Reduza a escala, ajuste a opacidade e importe com a camada de desenho marcada. Desenhe e oculte a referência. Apenas o traço novo deve permanecer visível. Repita colando uma imagem copiada de outro aplicativo.

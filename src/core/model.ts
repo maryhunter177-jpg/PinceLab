@@ -73,6 +73,7 @@ export type Settings = {
   fill: boolean
   stroke: boolean
   weight: number
+  vectorPressure: boolean
   tolerance: number
   scale: number
   straight: boolean

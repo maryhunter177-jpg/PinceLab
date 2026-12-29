@@ -6,7 +6,14 @@ test.use({ headless: true, viewport: { width: 1440, height: 960 } })
 type Point = { x: number; y: number }
 type Input = 'left' | 'right' | 'pen'
 
-async function drag(page: Page, from: Point, to: Point, input: Input, ctrl = false) {
+async function drag(
+  page: Page,
+  from: Point,
+  to: Point,
+  input: Input,
+  ctrl = false,
+  pressure: [number, number, number] = [0.65, 0.65, 0.65],
+) {
   if (ctrl) await page.keyboard.down('Control')
   try {
     if (input !== 'pen') {
@@ -17,12 +24,12 @@ async function drag(page: Page, from: Point, to: Point, input: Input, ctrl = fal
       return
     }
     await page.getByTestId('stage').evaluate(
-      (stage, { from, to, ctrl }) => {
+      (stage, { from, to, ctrl, pressure }) => {
         const move =
           'onpointerrawupdate' in window || 'onpointerrawupdate' in stage
             ? 'pointerrawupdate'
             : 'pointermove'
-        function send(type: string, point: Point) {
+        function send(type: string, point: Point, force: number) {
           stage.dispatchEvent(
             new PointerEvent(type, {
               pointerId: 57,
@@ -33,18 +40,18 @@ async function drag(page: Page, from: Point, to: Point, input: Input, ctrl = fal
               ctrlKey: ctrl,
               button: type === move ? -1 : 0,
               buttons: type === 'pointerup' ? 0 : 1,
-              pressure: type === 'pointerup' ? 0 : 0.65,
+              pressure: force,
               bubbles: true,
               cancelable: true,
             }),
           )
         }
-        send('pointerdown', from)
-        send(move, { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 })
-        send(move, to)
-        send('pointerup', to)
+        send('pointerdown', from, pressure[0])
+        send(move, { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 }, pressure[1])
+        send(move, to, pressure[2])
+        send('pointerup', to, 0)
       },
-      { from, to, ctrl },
+      { from, to, ctrl, pressure },
     )
   } finally {
     if (ctrl) await page.keyboard.up('Control')
@@ -129,6 +136,61 @@ async function screenColor(page: Page, point: Point) {
     return Array.from(ctx.getImageData(0, 0, 1, 1).data)
   }, Array.from(png))
 }
+
+test('a pressão realça o meio da linha e pode ser desligada sem alterar o desenho', async ({
+  page,
+}) => {
+  const { at } = await makeLine(page, 100, '#000000')
+  const control = page.getByRole('checkbox', { name: 'Pressão na espessura' })
+  await expect(control).toBeChecked()
+  const start = at(580, 800)
+  const end = at(1020, 800)
+  await drag(page, start, end, 'pen', false, [0.12, 1, 0.12])
+  await expectNodes(page, [start, at(800, 800), end])
+  await control.uncheck()
+  await drag(page, at(580, 880), at(1020, 880), 'pen', false, [0.12, 1, 0.12])
+  await expectNodes(page, [at(580, 880), at(1020, 880)])
+  await page.getByTestId('tool-brush').click()
+  const color = (x: number, y: number) => expect.poll(() => screenColor(page, at(x, y)))
+  await color(610, 802).toEqual([255, 255, 255, 255])
+  await color(800, 801).toEqual([0, 0, 0, 255])
+  await color(610, 882).toEqual([0, 0, 0, 255])
+  await page.getByTestId('tool-bezier').click()
+  await expect(control).not.toBeChecked()
+  await expect(page.getByTestId('layer-row')).toHaveCount(1)
+  const reopened = await page.context().newPage()
+  await reopened.goto('/')
+  await expect(reopened.getByTestId('studio-status')).toHaveAttribute('data-status', 'ready', {
+    timeout: 20000,
+  })
+  await reopened.getByTestId('tool-line').click()
+  await expect(reopened.getByRole('checkbox', { name: 'Pressão na espessura' })).not.toBeChecked()
+  await reopened.close()
+})
+
+test('a caneta Bézier grava a pressão por nó e a caneta sem sensor mantém largura fixa', async ({
+  page,
+}) => {
+  const { at } = await makeLine(page, 70)
+  await drag(page, at(580, 820), at(1020, 820), 'pen', false, [0.5, 0.5, 0.5])
+  await expectNodes(page, [at(580, 820), at(1020, 820)])
+  await page.getByTestId('tool-bezier').click()
+  await drag(page, at(580, 340), at(650, 300), 'pen', false, [0.1, 0.25, 0.15])
+  await drag(page, at(980, 340), at(1040, 400), 'pen', false, [0.25, 0.875, 0.25])
+  await expectNodes(page, [at(580, 340), at(980, 340)])
+  await page.keyboard.press('Enter')
+  const download = page.waitForEvent('download')
+  await page.getByTestId('save-project').click()
+  const project = JSON.parse(await readFile(await (await download).path(), 'utf8'))
+  expect(project.layers).toHaveLength(1)
+  const [mouse, flat, curve] = project.layers[0].shapes
+  for (const path of [mouse, flat]) {
+    expect(path.nodes).toHaveLength(2)
+    for (const node of path.nodes) expect(node.pressure).toBeUndefined()
+  }
+  expect(curve.nodes[0].pressure).toBe(0.25)
+  expect(curve.nodes[1].pressure).toBe(0.875)
+})
 
 test('contornos pretos continuam visíveis na Camada 1, na seleção e no navegador', async ({
   page,

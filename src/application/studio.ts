@@ -183,6 +183,12 @@ export function session(
           variablePressure = false
           gesture = {
             ...options,
+            vectorPressure:
+              options.vectorPressure &&
+              end.pointerType === 'pen' &&
+              !live.alt &&
+              !end.eraser &&
+              (options.tool === 'line' || options.tool === 'bezier'),
             brush: end.eraser && live.eraser ? live.eraser : options.brush,
             straight: live.shift,
             ctrl: end.ctrlKey,
@@ -206,16 +212,24 @@ export function session(
       const projected = points.map((p) => {
         const loc = localPoint(p.x - cx, p.y - cy, live.view)
         if (p.pointerType === 'pen' && p.pressure > 0 && p.pressure !== 0.5) variablePressure = true
+        const missing =
+          p.pointerType === 'pen' && (p.pressure <= 0 || (!variablePressure && p.pressure === 0.5))
+        // An unknown first reading must not become a full-width spike in a vector.
         const pressure =
-          p.pointerType === 'mouse' ||
-          (p.pointerType === 'pen' &&
-            (p.pressure <= 0 || (!variablePressure && p.pressure === 0.5)) &&
-            phase !== 'end')
+          p.pointerType === 'mouse'
             ? 1
-            : p.pressure
+            : missing
+              ? gesture?.vectorPressure || phase === 'end'
+                ? 0
+                : 1
+              : p.pressure
         return { ...p, pressure, x: loc.x + live.width / 2, y: loc.y + live.height / 2 }
       })
-      if (projected.length) last = projected.at(-1)
+      if (projected.length) {
+        last = projected.at(-1)
+        if (last && gesture?.vectorPressure && !last.pressure && phase !== 'end')
+          last = { ...last, pressure: 1 }
+      }
       if (
         phase === 'start' &&
         last &&

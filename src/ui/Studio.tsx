@@ -63,6 +63,7 @@ const normal: Settings = {
   fill: false,
   stroke: true,
   weight: 6,
+  vectorPressure: true,
   tolerance: 22,
   scale: 1,
   straight: false,
@@ -100,7 +101,10 @@ export function Studio() {
   const { t } = useTranslation('studio')
   const [doc, state] = useState(empty),
     [v, view] = useState(initialView)
-  const [base, config] = useState(normal),
+  const [base, config] = useState(() => ({
+      ...normal,
+      vectorPressure: localStorage.getItem('pincelab.vectorPressure') !== 'false',
+    })),
     [brushes, store] = useState<Partial<Record<Tool, Brush>>>({})
   const [overlay, show] = useState<Overlay>({ type: 'overlay', v: 1, shape: null, points: [] })
   const [gpu, status] = useState<'starting' | 'ready' | 'gpu'>('starting')
@@ -266,6 +270,8 @@ export function Studio() {
     }))
   }
   function set(patch: Partial<Settings>) {
+    if (patch.vectorPressure !== undefined)
+      localStorage.setItem('pincelab.vectorPressure', String(patch.vectorPressure))
     const next = { ...settings, ...patch }
     config((old) => ({ ...old, ...patch }))
     if (

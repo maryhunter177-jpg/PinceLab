@@ -58,3 +58,10 @@
 - O atalho de renderização que usa diretamente os pixels da única camada agora exige ausência de formas. A folha e o navegador recebem a mesma composição. O compositor pode reutilizar o resultado isolado de uma camada mista se a camada seguinte não precisar dele como máscara de recorte. Os pixels do documento e o cache vetorial continuam protegidos.
 - O caminho SVG transparente mantém a área de interação. Só pontos e alças recebem o azul de edição. Uma reta precisa de contorno para aparecer e usa a cor primária mesmo após uma forma com apenas preenchimento.
 - O painel identifica a combinação de pixels e vetores na linha da própria camada. Seu olho controla todo o conteúdo. A correção preserva o formato do projeto, a ordem das camadas e a criação manual.
+
+## Pressão vetorial · 0.2.7 · 29/12/2026
+
+- Linha e Caneta Bézier compartilham a preferência local de pressão na espessura, inicialmente ativa. A configuração é capturada no início do gesto com caneta e vale para pontos novos. Mouse, formas geométricas e caneta sem informação de pressão mantêm a largura fixa. A edição de nós e alças preserva os valores do caminho.
+- Na reta, a distância à origem posiciona as leituras no segmento, inclusive com Shift. Ao encurtar o segmento, as amostras além da ponta saem do perfil. O motor limita o histórico temporário a 256 leituras e retém até 16 nós com desvio de pressão superior a 0,04 em relação à interpolação linear, respeitando a distância mínima de 6 px de tela entre nós internos e seus vizinhos.
+- Em Bézier, o pico durante o contato define a largura no ponto de ancoragem. Levantar a ponta não zera o último valor. A alça controla a geometria. A espessura mínima com pressão positiva é 5% da largura selecionada.
+- A largura usa o campo opcional `pressure` dos nós já aceito pelo leitor. O valor integral pode ser omitido. O SVG de largura variável usa o mesmo contorno do desenho. Não há migração de arquivo.

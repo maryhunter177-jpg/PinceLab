@@ -13,6 +13,7 @@ const defaults: Settings = {
   fill: true,
   stroke: true,
   weight: 2,
+  vectorPressure: true,
   tolerance: 0,
   scale: 1,
   straight: false,
@@ -71,6 +72,107 @@ async function setup() {
 }
 
 describe('comandos do estúdio', () => {
+  it('grava a pressão ao longo da reta, preserva o pico e ignora a soltura da ponta', async () => {
+    const { editor, gesture, run, reply, draw } = await setup()
+    const options = { weight: 6, straight: true, scale: 4 }
+    await gesture('line', 'start', [{ ...a, pressure: 0.2 }], options)
+    await gesture(
+      'line',
+      'move',
+      [
+        { x: 11, y: 3.5, pressure: 1 },
+        { ...b, pressure: 0.25 },
+      ],
+      options,
+    )
+    await gesture('line', 'end', [{ x: 20.5, y: 3.7, pressure: 0 }], options)
+    const line = editor.activeShape!
+    expect(line.nodes.map((n) => n.pressure ?? 1)).toEqual([0.2, 1, 0.25])
+    expect(line.nodes.every((n) => n.y === a.y)).toBe(true)
+    const pixels = compose(editor.project)
+    expect(pixels[(5 * 24 + 11) * 4 + 3]).toBe(255)
+    expect(pixels[(5 * 24 + 2) * 4 + 3]).toBe(0)
+    await draw(
+      'line',
+      { x: 11, y: 3.5, pressure: 0.1 },
+      { x: 11, y: 8, pressure: 0.3 },
+      { scale: 4, ctrl: true },
+    )
+    expect(editor.activeShape!.nodes[1].in).toBeDefined()
+    expect(editor.activeShape!.nodes.map((n) => n.pressure ?? 1)).toEqual([0.2, 1, 0.25])
+    await run({ op: 'undo' })
+    expect(editor.project.layers[0].shapes![0]).toEqual(line)
+    await run({ op: 'redo' })
+    await run({ op: 'canvas', mode: 'flipX', width: 24, height: 16 })
+    const edited = editor.project.layers[0].shapes![0]
+    expect(edited.nodes.map((n) => n.pressure ?? 1)).toEqual([0.2, 1, 0.25])
+    await run({ op: 'save', kind: 'pincelab', transparent: true })
+    await run({ op: 'open', text: new TextDecoder().decode(reply('file').bytes) })
+    expect(editor.project.layers[0].shapes![0]).toEqual(edited)
+    await run({ op: 'save', kind: 'svg', transparent: true })
+    const svg = new TextDecoder().decode(reply('file').bytes)
+    expect(svg).toContain('fill="#e74b21"')
+    expect(svg).not.toContain('stroke-width=')
+  })
+
+  it('Bézier usa o pico de cada toque, inclusive sem movimento, e mantém a pressão ao fechar', async () => {
+    const { editor, gesture, draw } = await setup()
+    const options = { scale: 4, fill: false }
+    await gesture('bezier', 'start', [{ ...a, pressure: 0 }], options)
+    await gesture(
+      'bezier',
+      'move',
+      [
+        { ...a, pressure: 0.25 },
+        { ...a, pressure: 0.1 },
+      ],
+      options,
+    )
+    await gesture('bezier', 'end', [{ ...a, pressure: 0 }], options)
+    await gesture('bezier', 'start', [{ ...b, pressure: 0.2 }], options)
+    await gesture(
+      'bezier',
+      'move',
+      [
+        { x: 20, y: 5, pressure: 0.9 },
+        { x: 20, y: 6, pressure: 0.3 },
+      ],
+      options,
+    )
+    await gesture('bezier', 'end', [{ x: 20, y: 6, pressure: 0 }], options)
+    await draw('bezier', { x: 10, y: 13, pressure: 0.4 }, undefined, options)
+    await draw('bezier', { ...a, pressure: 1 }, undefined, options)
+    const curve = editor.activeShape!
+    expect(curve.closed).toBe(true)
+    expect(curve.nodes.map((n) => n.pressure)).toEqual([0.25, 0.9, 0.4])
+    expect(curve.nodes[1].out).toEqual({ x: 20, y: 6 })
+    expect(curve.nodes[0].in).toBeUndefined()
+  })
+
+  it('a opção de pressão não altera formas nem traços com pressão desligada ou ausente', async () => {
+    const { editor, draw, run, gesture } = await setup()
+    for (const tool of ['line', 'bezier', 'ellipse', 'rectangle'] as const) {
+      await run(project)
+      await draw(
+        tool,
+        { ...a, pressure: 0.12 },
+        { ...b, pressure: 0.87 },
+        {
+          vectorPressure: tool === 'ellipse' || tool === 'rectangle',
+        },
+      )
+      expect(editor.activeShape!.nodes.every((n) => n.pressure === undefined)).toBe(true)
+    }
+    await run(project)
+    await draw('line', { ...a, pressure: 0 }, { ...b, pressure: 0 })
+    expect(editor.activeShape!.nodes).toEqual([a, b])
+    await run(project)
+    await gesture('line', 'start', [{ ...a, pressure: 0 }])
+    await gesture('line', 'move', [{ x: 10, y: a.y, pressure: 0.35 }])
+    await gesture('line', 'end', [{ ...b, pressure: 0 }])
+    expect(editor.activeShape!.nodes.map((n) => n.pressure)).toEqual([0.35, 0.35])
+  })
+
   it('pinta, modela e apaga trechos na primeira camada sem perder o restante do desenho', async () => {
     const { editor, draw, reply, run, pixel } = await setup()
     const id = editor.current.active

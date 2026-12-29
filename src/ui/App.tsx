@@ -156,7 +156,7 @@ function Readings({ data }: { data: State }) {
     </aside>
   )
 }
-export function App() {
+export function App({ onBack }: { onBack: () => void }) {
   const { t, i18n } = useTranslation()
   const canvas = useRef<HTMLCanvasElement>(null)
   const dialog = useRef<HTMLDialogElement>(null)
@@ -215,6 +215,7 @@ export function App() {
           <Icon name="download" />
           {t('export')}
         </button>
+        <button onClick={onBack}>{t('close')}</button>
       </header>
       <main>
         <article>

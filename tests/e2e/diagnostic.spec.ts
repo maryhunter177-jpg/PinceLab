@@ -3,6 +3,8 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
+  await page.getByTestId('menu-help').click()
+  await page.getByTestId('action-diagnostic').click()
   await expect(page.getByTestId('status')).toHaveAttribute('data-status', 'ready', {
     timeout: 15000,
   })
@@ -10,7 +12,7 @@ test.beforeEach(async ({ page }) => {
 test('pen pressure, tilt, timings and download through the real worker', async ({ page }) => {
   await mkdir('artifacts', { recursive: true })
   await page.screenshot({ path: 'artifacts/diagnostic.png' })
-  await page.locator('canvas').evaluate(async (canvas) => {
+  await page.locator('.diagnostics canvas').evaluate(async (canvas) => {
     const rect = canvas.getBoundingClientRect()
     const raw = 'onpointerrawupdate' in window || 'onpointerrawupdate' in canvas
     function emit(event: string, index: number, pressure: number, button: number, buttons: number) {
@@ -39,7 +41,7 @@ test('pen pressure, tilt, timings and download through the real worker', async (
   await expect(page.getByTestId('device')).toHaveText('Caneta')
   await expect(page.getByTestId('pressure')).toHaveText('100%')
   await expect(page.getByTestId('tilt')).toContainText('22°')
-  await page.locator('canvas').evaluate((canvas) => {
+  await page.locator('.diagnostics canvas').evaluate((canvas) => {
     const r = canvas.getBoundingClientRect()
     canvas.dispatchEvent(
       new PointerEvent('pointerup', {
@@ -75,13 +77,13 @@ test('pen pressure, tilt, timings and download through the real worker', async (
   await writeFile('artifacts/diagnostic.json', raw)
 })
 test('real mouse capture, cancellation of clear and reset', async ({ page }) => {
-  const box = (await page.locator('canvas').boundingBox())!
+  const box = (await page.locator('.diagnostics canvas').boundingBox())!
   await page.mouse.move(box.x + 20, box.y + 100)
   await page.mouse.down()
   await page.mouse.move(box.x + 190, box.y + 155, { steps: 15 })
   await page.mouse.up()
   await expect(page.getByTestId('peak')).toHaveText('100%')
-  await expect(page.getByText('1 traço', { exact: true })).toBeVisible()
+  await expect(page.locator('.diagnostics').getByText('1 traço', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Limpar' }).click()
   await page.keyboard.press('Escape')
   await expect(page.getByTestId('peak')).toHaveText('100%')
@@ -91,11 +93,11 @@ test('real mouse capture, cancellation of clear and reset', async ({ page }) => 
   await expect(page.getByText('Desenhe aqui')).toBeVisible()
   await page.getByRole('button', { name: 'Configurar a mesa' }).click()
   await expect(page.getByRole('dialog')).toContainText('Windows Ink')
-  await page.getByRole('button', { name: 'Fechar' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Fechar' }).click()
   await expect(page.getByRole('dialog')).not.toBeVisible()
 })
 test('eraser and focus loss allow a fresh stroke', async ({ page }) => {
-  await page.locator('canvas').evaluate((canvas) =>
+  await page.locator('.diagnostics canvas').evaluate((canvas) =>
     canvas.dispatchEvent(
       new PointerEvent('pointerdown', {
         pointerType: 'pen',
@@ -109,7 +111,7 @@ test('eraser and focus loss allow a fresh stroke', async ({ page }) => {
   await expect(page.getByTestId('eraser')).toHaveText('Ativa')
   await page.evaluate(() => window.dispatchEvent(new Event('blur')))
   await expect(page.getByTestId('eraser')).toHaveText('Inativa')
-  await page.locator('canvas').click()
+  await page.locator('.diagnostics canvas').click()
   await expect(page.getByTestId('device')).toHaveText('Mouse')
   await expect(page.getByTestId('peak')).toHaveText('100%')
 })

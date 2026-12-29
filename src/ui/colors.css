@@ -1,0 +1,195 @@
+.pl-colors {
+  --ring-light: #fff;
+  --ring-dark: #16181ec9;
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(94px, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 10px 9px;
+  height: 162px;
+  color: var(--text);
+  background: var(--surface);
+}
+
+.pl-wheel {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 142px);
+  aspect-ratio: 1;
+}
+
+.pl-hue,
+.pl-sv {
+  position: absolute;
+  inset: 0;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  border-radius: 50%;
+}
+
+.pl-hue::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red);
+  mask-image: radial-gradient(
+    circle closest-side,
+    transparent 79%,
+    black 80% 99%,
+    transparent 100%
+  );
+}
+
+.pl-sv {
+  inset: 24.5%;
+  border-radius: 3px;
+  background-image:
+    linear-gradient(transparent, black), linear-gradient(to right, white, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 15%, transparent);
+}
+
+.pl-wheel input[type='range'] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+}
+
+.pl-target {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--ring-light);
+  box-shadow:
+    0 0 0 1.3px var(--ring-dark),
+    inset 0 0 0 1px var(--ring-dark);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.pl-hue .pl-target {
+  width: 12px;
+  height: 12px;
+}
+
+.pl-color-controls {
+  display: grid;
+  grid-template-rows: 30px 26px 1fr;
+  gap: 7px;
+  height: 140px;
+  min-width: 0;
+}
+
+.pl-color-controls button {
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  height: 100%;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  border-radius: 4px;
+  color: var(--muted);
+  background: transparent;
+  padding: 0;
+}
+
+.pl-color-controls button:hover {
+  color: var(--accent);
+  background: var(--active);
+}
+
+.pl-color-controls :is(button, input):focus-visible,
+.pl-wheel > div:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.pl-paints,
+.pl-hex {
+  display: grid;
+  grid-template-columns: 1fr 25px 1fr;
+  align-items: center;
+  gap: 3px;
+}
+
+.pl-paints input[type='color'] {
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  cursor: pointer;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  border-radius: 5px;
+}
+
+.pl-paints input[type='color']::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.pl-paints input[type='color']::-webkit-color-swatch {
+  border: 1px solid color-mix(in srgb, var(--text) 22%, transparent);
+  border-radius: 5px;
+}
+
+.pl-hex {
+  grid-template-columns: minmax(0, 1fr) 24px;
+  gap: 4px;
+}
+
+.pl-hex input[type='text'] {
+  min-width: 0;
+  width: 100%;
+  padding: 0 2px;
+  height: 100%;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  text-align: center;
+  font:
+    600 12px/1.1 Consolas,
+    monospace;
+  letter-spacing: 0.25px;
+  color: var(--text);
+  background: var(--soft);
+  user-select: text;
+}
+
+.pl-hex button {
+  border: 1px solid var(--line);
+  background: var(--soft);
+}
+
+.pl-palette {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.pl-palette button {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 16%, transparent);
+}
+
+.pl-palette button:hover {
+  box-shadow:
+    0 0 0 1px var(--surface),
+    0 0 0 2px var(--accent);
+}
+
+.pl-palette button[aria-pressed='true']::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ring-light);
+  box-shadow: 0 0 0 1px var(--ring-dark);
+}

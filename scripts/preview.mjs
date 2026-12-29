@@ -3,26 +3,32 @@ import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { chromium, expect } from '@playwright/test'
 const assets = 'dist/assets/'
-const pick = (name, ext) => readdirSync(assets).find((f) => f.startsWith(name) && f.endsWith(ext))
+const pick = (name, ext) => {
+  const files = readdirSync(assets).filter((f) => f.startsWith(name) && f.endsWith(ext))
+  if (files.length !== 1) throw Error('Expected one build output matching ' + name + '*' + ext)
+  return files[0]
+}
 const read = (f) => readFileSync(assets + f, 'utf8')
-const worker = pick('drawing.worker-', '.js')
 const icon = pick('icon-', '.svg')
 const data = 'data:image/svg+xml;base64,' + Buffer.from(read(icon)).toString('base64')
-const js = read(pick('index-', '.js'))
-  .replaceAll('/assets/' + icon, data)
-  .replace(
-    '/assets/' + worker,
-    'data:text/javascript;base64,' + Buffer.from(read(worker)).toString('base64'),
-  )
-if (!js.includes('data:text/javascript;base64,')) throw Error('worker')
+let js = read(pick('index-', '.js')).replaceAll('/assets/' + icon, data)
+const css = read(pick('index-', '.css')).replaceAll('/assets/' + icon, data)
+for (const prefix of ['drawing.worker-', 'studio.worker-']) {
+  const worker = pick(prefix, '.js')
+  const source = read(worker)
+  const path = '/assets/' + worker
+  if (!js.includes(path) || source.includes('/assets/')) throw Error('Worker dependency ' + worker)
+  js = js.replaceAll(path, 'data:text/javascript;base64,' + Buffer.from(source).toString('base64'))
+}
+if (js.includes('/assets/') || css.includes('/assets/')) throw Error('Unbundled assets')
 const dest = resolve('artifacts', 'Teste offline.html')
 mkdirSync('artifacts', { recursive: true })
 writeFileSync(
   dest,
-  '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><link rel="icon" href="' +
+  '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="' +
     data +
     '"><style>' +
-    read(pick('index-', '.css')) +
+    css +
     '</style></head><body><div id="root"></div><script type="module">' +
     js.replaceAll('</script', '<\\/script') +
     '</script></body></html>',
@@ -31,21 +37,37 @@ const browser = await chromium.launch({
   args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'],
 })
 try {
-  const page = await browser.newPage()
-  page.on('pageerror', (error) => console.error(error))
-  await page.goto(pathToFileURL(dest).href)
-  await page.locator('[data-status="ready"]').waitFor()
+  const page = await browser.newPage({ offline: true, viewport: { width: 1440, height: 900 } })
+  const errors = []
+  const url = pathToFileURL(dest).href
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('request', (request) => {
+    if (request.url() !== url && !/^(data|blob):/.test(request.url())) errors.push(request.url())
+  })
+  await page.goto(url)
+  await page.locator('[data-testid="studio-status"][data-status="ready"]').waitFor()
   const { productName } = JSON.parse(readFileSync('src-tauri/tauri.conf.json', 'utf8'))
-  await expect(page.locator('header b')).toHaveText(productName)
-  expect(await page.title()).toBe(
-    productName + ' · ' + (await page.locator('header h1').innerText()),
-  )
-  await page.mouse.move(110, 230)
+  expect((await page.locator('header b').first().innerText()).startsWith(productName)).toBe(true)
+  expect((await page.title()).startsWith(productName)).toBe(true)
+  const paper = page.locator('canvas[data-testid="paper"]')
+  await expect(paper).toBeVisible()
+  const rect = await paper.boundingBox()
+  const before = await paper.screenshot()
+  const x = rect.x + rect.width / 2
+  const y = rect.y + rect.height / 2
+  const radius = Math.min(150, rect.width / 4, rect.height / 4)
+  await page.mouse.move(x - radius, y)
   await page.mouse.down()
-  await page.mouse.move(420, 310, { steps: 24 })
+  for (let i = 1; i <= 32; i++) {
+    await page.mouse.move(
+      x - radius + (i * radius) / 16,
+      y - (Math.sin((i * Math.PI) / 16) * radius) / 2,
+    )
+  }
   await page.mouse.up()
-  await page.getByText('1 traço', { exact: true }).waitFor()
-  await page.waitForTimeout(1000)
+  await page.mouse.move(0, 0)
+  await expect.poll(async () => (await paper.screenshot()).equals(before)).toBe(false)
+  expect(errors).toEqual([])
   await page.screenshot({ path: 'artifacts/preview.png' })
   console.log(dest, 'ok')
 } finally {

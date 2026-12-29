@@ -44,21 +44,53 @@ try {
     await delay(250)
   }
   browser = await chromium.connectOverCDP(endpoint, { timeout: 15000 })
-  const page = browser
-    .contexts()
-    .flatMap((context) => context.pages())
-    .find((p) => new URL(p.url()).hostname === 'tauri.localhost')
+  let page
+  for (let tries = 0; tries < 80 && !page; tries++) {
+    page = browser
+      .contexts()
+      .flatMap((context) => context.pages())
+      .find((p) => new URL(p.url()).hostname === 'tauri.localhost')
+    if (!page) await delay(200)
+  }
   if (!page) throw Error('Tauri window unavailable')
   mkdirSync('artifacts', { recursive: true })
-  const snapshot = () => page.screenshot({ path: 'artifacts/windows.png', timeout: 10000 })
+  const snapshot = (name) => page.screenshot({ path: 'artifacts/' + name + '.png', timeout: 10000 })
   try {
-    await expect(page.getByTestId('status')).toHaveAttribute('data-status', 'ready', {
+    const studio = page.getByTestId('studio-status')
+    await expect(studio).toHaveAttribute('data-status', 'ready', {
       timeout: 30000,
     })
-    await expect(page.locator('header b')).toHaveText(productName)
-    expect(await page.title()).toBe(
-      productName + ' · ' + (await page.locator('header h1').innerText()),
-    )
+    const appName = await page.locator('header b').first().textContent()
+    expect(appName.trim().startsWith(productName)).toBe(true)
+    expect((await page.title()).startsWith(productName)).toBe(true)
+    const paper = page.getByTestId('stage').locator('canvas[data-testid="paper"]')
+    const undo = page.getByTestId('action-undo').first()
+    await expect(paper).toBeVisible()
+    await expect(undo).toBeDisabled()
+    const before = await paper.screenshot()
+    await paper.evaluate((canvas) => {
+      const r = canvas.getBoundingClientRect()
+      const mode = 'onpointerrawupdate' in window ? 'pointerrawupdate' : 'pointermove'
+      for (let i = 0; i <= 64; i++) {
+        const action = i === 0 ? 'pointerdown' : i === 64 ? 'pointerup' : mode
+        canvas.dispatchEvent(
+          new PointerEvent(action, {
+            bubbles: true,
+            pointerType: 'pen',
+            pointerId: 738,
+            button: action === mode ? -1 : 0,
+            buttons: action === 'pointerup' ? 0 : 1,
+            pressure: action === 'pointerup' ? 0 : 0.15 + 0.8 * (i / 64),
+            clientX: r.left + r.width * (0.21 + (0.58 * i) / 64),
+            clientY: r.top + r.height * (0.5 - Math.sin(i / 8) * 0.13),
+          }),
+        )
+      }
+    })
+    await expect(undo).toBeEnabled({ timeout: 10000 })
+    await page.mouse.move(0, 0)
+    await expect.poll(async () => (await paper.screenshot()).equals(before)).toBe(false)
+    await snapshot('windows')
     const result = await page.evaluate(async () => {
       try {
         await window.__TAURI_INTERNALS__.invoke('export_log', { payload: '[]' })
@@ -68,9 +100,26 @@ try {
       }
     })
     expect(result).toBe('LOG_INVALID')
+    const invalidName = await page.evaluate(async () => {
+      try {
+        await window.__TAURI_INTERNALS__.invoke('save_file', new Uint8Array([1]), {
+          headers: { 'x-filename': encodeURIComponent('../invalid.png') },
+        })
+        return 'unexpected success'
+      } catch (e) {
+        return String(e)
+      }
+    })
+    expect(invalidName).toBe('NAME_INVALID')
+    await page.getByTestId('menu-help').click()
+    await page.getByTestId('action-diagnostic').click()
+    const diagnostics = page.locator('.diagnostics')
+    await expect(diagnostics.getByTestId('status')).toHaveAttribute('data-status', 'ready', {
+      timeout: 30000,
+    })
     // A dedicated pen ID keeps an operator moving the physical mouse from
     // interrupting this synthetic gesture in the desktop window.
-    const trace = await page.locator('canvas').evaluate(async (canvas) => {
+    const trace = await diagnostics.locator('canvas').evaluate(async (canvas) => {
       const frames = []
       const original = Worker.prototype.postMessage
       Worker.prototype.postMessage = function (...args) {
@@ -128,21 +177,31 @@ try {
       }
     })
     expect(trace.samples).toBe(121)
-    await expect(page.getByTestId('peak')).toHaveText('100%', { timeout: 8000 })
-    await expect(page.getByText('1 traço', { exact: true })).toBeVisible()
+    await expect(diagnostics.getByTestId('peak')).toHaveText('100%', { timeout: 8000 })
+    await expect(diagnostics.getByText('1 traço', { exact: true })).toBeVisible()
     await delay(250)
+    await snapshot('windows-diagnostic')
     const report = {
       trace,
-      app: await page.locator('header b').innerText(),
-      engine: await page.getByTestId('status').getAttribute('title'),
-      device: await page.getByTestId('device').textContent(),
+      app: appName,
+      engine: await diagnostics.getByTestId('status').getAttribute('title'),
+      device: await diagnostics.getByTestId('device').textContent(),
       invalidExport: result,
+      invalidName,
       version: browser.version(),
     }
+    await diagnostics.locator('header').getByRole('button', { name: 'Fechar', exact: true }).click()
+    await expect(diagnostics).toBeHidden()
+    await expect(studio).toHaveAttribute('data-status', 'ready')
+    await expect(undo).toBeEnabled()
+    await undo.click()
+    await expect(undo).toBeDisabled()
+    report.studio = { stroke: true, diagnosticsReturn: true, undo: true }
     writeFileSync('artifacts/windows.json', JSON.stringify(report, null, 2))
     console.log(report)
-  } finally {
-    await snapshot()
+  } catch (error) {
+    if (!page.isClosed()) await snapshot('windows-failure')
+    throw error
   }
 } finally {
   if (browser) await browser.close()

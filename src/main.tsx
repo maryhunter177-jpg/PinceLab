@@ -1,10 +1,15 @@
 import { createRoot } from 'react-dom/client'
 import { appName } from './application/diagnostics'
 import i18n from './i18n'
-import { App } from './ui/App'
+import { Studio } from './ui/Studio'
 import './ui/theme.css'
+import './ui/studio.css'
 
-document.title = appName + ' · ' + i18n.t('title')
+function title() {
+  document.title = appName + ' · ' + i18n.t('studio:untitled')
+}
+title()
+i18n.on('languageChanged', title)
 window.addEventListener('keydown', (event) => {
   if (
     event.key === 'F5' ||
@@ -19,4 +24,4 @@ window.addEventListener(
   },
   { passive: false },
 )
-createRoot(document.getElementById('root')!).render(<App />)
+createRoot(document.getElementById('root')!).render(<Studio />)

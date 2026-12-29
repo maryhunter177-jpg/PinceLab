@@ -1,8 +1,12 @@
 # PinceLab para Windows
 
+O PinceLab é um estúdio de ilustração para Windows. Você pode combinar pintura raster e curvas vetoriais, importar uma referência e desenhar por cima dela em uma camada separada.
+
+![PinceLab em tema escuro com um desenho a lápis, três camadas e o histórico de edição](docs/images/pincelab-estudio.png)
+
 ## Estúdio de ilustração 0.2.3 · teste local
 
-Abra o atalho **PinceLab** da Área de Trabalho ou dê dois cliques em `artifacts\PinceLab.exe`. A janela inicia com uma folha branca de 1600 × 1200 px. Se a bancada antiga estiver aberta, feche essa janela e use o atalho novamente. O executável requer WebView2 e WebGL2.
+O estúdio abre com uma folha branca de 1600 × 1200 px e requer WebView2 e WebGL2. Se você baixou o código-fonte, siga as instruções de [desenvolvimento](#desenvolvimento) para executar o aplicativo.
 
 ### Desenhar sobre uma referência
 
@@ -21,6 +25,12 @@ Posicione o cursor sobre o desenho com a ponta perto da mesa, sem encostar. Cada
 | --- | --- | --- | --- |
 | Vermelho, perto da ponta | Aproximar | Girar a vista 15° à esquerda | F8 |
 | Azul, longe da ponta | Afastar | Girar a vista 15° à direita | F7 |
+
+<p align="center">
+  <a href="docs/images/mesa-digitalizadora.png">
+    <img src="docs/images/mesa-digitalizadora.png" width="420" alt="Mão com a caneta sobre a mesa digitalizadora Wacom e o desenho aberto no PinceLab ao fundo">
+  </a>
+</p>
 
 Na One by Wacom CTL-472 com driver Wacom, o PinceLab lê o botão perto da ponta diretamente pelo Windows. Isso permite usá-lo quando está configurado como Panorâmica/Rolagem. Mantenha o botão azul no clique direito. A roda amplia e reduz. Ctrl + roda gira a vista.
 

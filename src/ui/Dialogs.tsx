@@ -22,6 +22,8 @@ export function Dialog({
   submit,
   discard,
   save,
+  invertPen,
+  onInvertPen,
 }: {
   mode: Modal
   doc: StudioState
@@ -29,6 +31,8 @@ export function Dialog({
   submit: (c: Command) => void
   discard: () => void
   save: () => void
+  invertPen: boolean
+  onInvertPen: (value: boolean) => void
 }) {
   const { t } = useTranslation('studio')
   const dialog = useRef<HTMLDialogElement>(null)
@@ -217,12 +221,51 @@ export function Dialog({
               )
             })}
           {mode === 'shortcuts' && (
+            <section className="penButtons">
+              <div>
+                <strong>{t('penButtons')}</strong>
+                <label className="check">
+                  <input
+                    data-testid="invert-pen"
+                    type="checkbox"
+                    checked={invertPen}
+                    onChange={(e) => onInvertPen(e.target.checked)}
+                  />
+                  {t('invertPen')}
+                </label>
+              </div>
+              <table>
+                <thead>
+                  <tr>
+                    <th>{t('penClick')}</th>
+                    <th>{t('zoom')}</th>
+                    <th>{t('penCtrl')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(['penMiddle', 'penRight'] as const).map((key, index) => {
+                    const up = (index === 0) !== invertPen
+                    return (
+                      <tr key={key}>
+                        <td>{t(key)}</td>
+                        <td>{t(up ? 'zoomIn' : 'zoomOut')}</td>
+                        <td>{t(up ? 'viewRight' : 'viewLeft')}</td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+              <p>{t('penDriver')}</p>
+            </section>
+          )}
+          {mode === 'shortcuts' && (
             <div className="shortcuts">
               {Object.entries({
                 ...hotkeys,
                 straight: 'Shift',
                 pan: t('space'),
                 zoom: t('wheel'),
+                angle: 'Ctrl + ' + t('wheel'),
               }).map(([k, v]) => (
                 <div key={k}>
                   <span>{t(k as Label)}</span>

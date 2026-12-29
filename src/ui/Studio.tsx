@@ -101,6 +101,9 @@ export function Studio() {
   const [diag, diagnose] = useState(false),
     [modal, dialog] = useState<Modal | null>(null),
     [busy, working] = useState(false)
+  const [invertPen, setInvertPen] = useState(
+    () => localStorage.getItem('pincelab.invertPen') === 'true',
+  )
   const [image, preview] = useState<ImageSource | null>(null)
   const [dragging, highlight] = useState(false)
   const imageInput = useRef<HTMLInputElement>(null)
@@ -129,6 +132,7 @@ export function Studio() {
     pan: false,
     alt: false,
     shift: false,
+    invertPen,
   })
   const brushNow = brushes[base.tool] ?? preset(base.tool)
   const settings = {
@@ -144,6 +148,7 @@ export function Studio() {
     height: doc.height,
     view: v,
     blocked: diag || !!modal || !!image || busy || gpu !== 'ready',
+    invertPen,
     pan,
     alt,
   })
@@ -544,6 +549,11 @@ export function Studio() {
         )
       )
         return
+      if ((key === 'f7' || key === 'f8') && !e.altKey && !e.metaKey && !e.shiftKey) {
+        e.preventDefault()
+        if (!e.repeat) connection.current?.navigate(key === 'f8' ? 1 : -1, e.ctrlKey)
+        return
+      }
       if (e.ctrlKey || e.metaKey) {
         const action =
           key === 's' && e.shiftKey ? 'saveAs' : key === 'z' && e.shiftKey ? 'redo' : shortcuts[key]
@@ -686,6 +696,11 @@ export function Studio() {
             key={modal}
             mode={modal}
             doc={doc}
+            invertPen={invertPen}
+            onInvertPen={(value) => {
+              localStorage.setItem('pincelab.invertPen', String(value))
+              setInvertPen(value)
+            }}
             close={() => {
               continuation.current = null
               dialog(null)

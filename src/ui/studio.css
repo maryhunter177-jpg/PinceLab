@@ -759,7 +759,49 @@ body,
     background: #12202d60;
   }
   dialog:has(.shortcuts) {
-    width: 590px;
+    width: 640px;
+    form {
+      display: flex;
+      flex-direction: column;
+      max-height: calc(90vh - 2px);
+    }
+    .dialogBody {
+      overflow-y: auto;
+      gap: 18px;
+    }
+  }
+  .penButtons {
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 12px;
+    > div {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    strong {
+      color: var(--accent);
+    }
+    table {
+      width: 100%;
+      margin-top: 8px;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    th,
+    td {
+      padding: 4px 6px 4px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    th,
+    p {
+      color: var(--muted);
+      font-size: 12px;
+    }
+    p {
+      margin: 9px 0 0;
+    }
   }
   h3,
   .dialogActions {

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { appName } from '../application/diagnostics'
-import { zoom, type View } from '../application/studio'
+import { rotateView, zoom, type View } from '../application/studio'
 import logo from '../../src-tauri/icons/icon.svg'
 import { Button, menus, disabled, hotkeys, isBrush, type Action } from './controls'
 import { Icon } from './Icon'
@@ -88,7 +88,7 @@ export function Top({
   }, [menu])
   const toggle = { paper: doc.white, grid, mirror: v.mirror, collapse: collapsed }
   function rotate(delta: number) {
-    change({ ...v, angle: ((v.angle + delta + 540) % 360) - 180 })
+    change(rotateView(v, delta))
   }
   return (
     <>
@@ -220,7 +220,7 @@ export function Top({
         <Button label="zoomIn" icon="plus" onClick={() => act('zoomIn')} />
         <Button label="fit" onClick={() => act('fit')} />
         <i />
-        <Button label="ccw" icon="rotateLeft" onClick={() => rotate(-15)} />
+        <Button label="viewLeft" icon="rotateLeft" onClick={() => rotate(-15)} />
         <NumberField
           value={v.angle}
           min={-180}
@@ -229,7 +229,7 @@ export function Top({
           label={t('angle')}
           set={(angle) => change({ ...v, angle })}
         />
-        <Button label="cw" icon="rotateRight" onClick={() => rotate(15)} />
+        <Button label="viewRight" icon="rotateRight" onClick={() => rotate(15)} />
         <Button label="mirror" icon="flipX" active={v.mirror} onClick={() => act('mirror')} />
         <Button label="grid" active={grid} onClick={() => act('grid')} />
         <i />

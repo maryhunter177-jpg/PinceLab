@@ -1,6 +1,6 @@
 # PinceLab para Windows
 
-## Estúdio de ilustração 0.2.2 · teste local
+## Estúdio de ilustração 0.2.3 · teste local
 
 Abra o atalho **PinceLab** da Área de Trabalho ou dê dois cliques em `artifacts\PinceLab.exe`. A janela inicia com uma folha branca de 1600 × 1200 px. Se a bancada antiga estiver aberta, feche essa janela e use o atalho novamente. O executável requer WebView2 e WebGL2.
 
@@ -17,14 +17,14 @@ Abra o atalho **PinceLab** da Área de Trabalho ou dê dois cliques em `artifact
 
 Posicione o cursor sobre o desenho com a ponta perto da mesa, sem encostar. Cada clique atua uma vez. O ponto sob o cursor permanece no lugar. Para centralizar a folha e zerar o ângulo, use Ctrl+0.
 
-| Sinal do botão no driver | Clique | Ctrl + clique | Tecla alternativa |
+| Botão lateral | Clique | Ctrl + clique | Tecla alternativa |
 | --- | --- | --- | --- |
-| Meio ou Avançar | Aproximar | Girar a vista 15° à direita | F8 |
-| Direito ou Voltar | Afastar | Girar a vista 15° à esquerda | F7 |
+| Vermelho, perto da ponta | Aproximar | Girar a vista 15° à esquerda | F8 |
+| Azul, longe da ponta | Afastar | Girar a vista 15° à direita | F7 |
 
-Se os botões estiverem trocados, use **Ajuda > Atalhos de teclado e caneta > Inverter botões**. A preferência é local e também vale para cliques equivalentes do mouse na área de desenho. A roda amplia e reduz. Ctrl + roda gira a vista.
+Na One by Wacom CTL-472 com driver Wacom, o PinceLab lê o botão perto da ponta diretamente pelo Windows. Isso permite usá-lo quando está configurado como Panorâmica/Rolagem. Mantenha o botão azul no clique direito. A roda amplia e reduz. Ctrl + roda gira a vista.
 
-Se o driver enviar outro comando, como clique duplo, configure um perfil do PinceLab no programa da mesa com **F8 no botão de cima** e **F7 no de baixo**. Ctrl+F8 e Ctrl+F7 giram a vista. A opção de inversão não altera as teclas nem a roda. A ponta de borracha continua apagando. Durante um traço, levante a ponta antes de usar os atalhos da caneta.
+Se o botão perto da ponta ainda não responder, atribua **F8** a ele em um [perfil da Wacom exclusivo para o PinceLab](https://101.wacom.com/userhelp/en/AppSpecificSettings_Full.htm). Também é possível configurar o clique do meio ou Avançar para o vermelho, e o clique direito ou Voltar para o azul. Use **Ajuda > Atalhos de teclado e caneta** para consultar a tabela ou inverter os cliques de mouse. A inversão preserva a leitura direta da CTL-472, as teclas e a roda. Levante a ponta antes de usar os atalhos.
 
 ### Ferramentas e atalhos
 

@@ -67,6 +67,8 @@ Execute I1 a I4 em ambientes de teste independentes de **Windows 10 x64** e **Wi
 
 ## Atalhos da caneta
 
+- **B3 · PENDENTE-MANUAL · One by Wacom CTL-472.** Com Panorâmica/Rolagem no botão perto da ponta e clique direito no mais distante, mantenha a ponta em suspensão sobre a folha. Partindo de 100% e 0°, pressione vermelho, azul, Ctrl + vermelho e Ctrl + azul. Espere 125%, 100%, −15° e 0°. Confira que segurar o vermelho e mover a caneta não dispara uma sequência de zoom. Verifique que outro programa mantém as funções configuradas no driver.
+
 - **B1 · PENDENTE-MANUAL.** Na mesa física, aproxime a ponta de uma marca fora do centro da folha. Sem encostar, pressione cada botão e mantenha-o por dois segundos. Espere um único passo de zoom por pressão. Repita com Ctrl e confira 15° em cada direção, com a marca sob a ponta e o histórico intacto. Desenhe, teste a borracha e repita com a vista espelhada.
 - **B2 · PENDENTE-MANUAL.** Confira os sinais em Ajuda > Diagnóstico da caneta. Teste a preferência Inverter botões após reiniciar. Em um perfil de teste da mesa, atribua F8 e F7 aos botões e confira as combinações com Ctrl. Repita com Windows Ink desligado quando o driver permitir.
 

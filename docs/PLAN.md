@@ -2,6 +2,13 @@
 
 Leia a especificação integral antes de iniciar cada tarefa. A solicitação posterior de 28/12 pede integrar agora o estúdio, testar e substituir a versão local. A validação desta entrega usa os requisitos do pedido atualizado e não depende de publicação.
 
+## One by Wacom 0.2.3 · entregue localmente em 28/12/2026
+
+O botão vermelho perto da ponta aproxima e, com Ctrl, gira a vista 15° à esquerda. O botão azul mais distante afasta e, com Ctrl, gira 15° à direita. A janela ativa possui um leitor para o botão próximo da CTL-472 configurado como Panorâmica/Rolagem. O perfil da mesa foi preservado.
+
+- A enumeração local confirmou a coleção HID da CTL-472 e o tamanho de relatório de 11 bytes. Passaram 147 testes TypeScript, 12 Rust e 24 Playwright. A suíte simulou as transições do botão, os eventos de rolagem e clique duplicados e as combinações com Ctrl. Passaram também as verificações de tipos e código, os builds web e Tauri e o teste da cópia HTML offline.
+- Conferidos versão e SHA-256 do executável em `artifacts/PinceLab.exe` e destino do atalho da Área de Trabalho. A atualização manteve a sessão do usuário aberta. A validação dos cliques reais na versão nova permanece PENDENTE-MANUAL em [B3](MANUAL_TESTS.md).
+
 ## Botões da caneta 0.2.2 · entregue localmente em 28/12/2026
 
 Os dois botões laterais controlam o zoom e, com Ctrl, giram a vista em passos de 15°. A área de desenho reconhece cliques compatíveis de mouse. A inversão de botões fica em Ajuda > Atalhos de teclado e caneta. F8 e F7 servem para drivers configurados com teclas.

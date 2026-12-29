@@ -69,3 +69,7 @@
 ## Atualização do código no GitHub · 29/12/2026
 
 O envio das alterações até a versão 0.2.7 inclui código-fonte, testes e documentação. O README distingue o ZIP de código do instalador para Windows. A distribuição dos binários continua condicionada à [revisão das dependências](LICENCAS.md).
+
+## Instalador de teste 0.2.7 · 29/12/2026
+
+Após o pedido de disponibilização do instalador, a exceção para MPL-2.0, Unicode-3.0 e BlueOak-1.0.0 ficou limitada às versões inventariadas nesta publicação. O verificador padrão foi preservado. A versão de teste contém o instalador sem assinatura digital, os avisos, os pacotes de fontes MPL e as somas SHA-256. O download público foi comparado com o instalador local sem executá-lo.

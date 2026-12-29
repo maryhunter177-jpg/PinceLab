@@ -1,6 +1,8 @@
 # Revisão de dependências da versão local
 
-Em 28/12/2026 o usuário manteve a lista estrita de licenças e priorizou o teste local. A distribuição fica bloqueada. Nenhuma permissão excepcional foi presumida.
+Em 29/12/2026, após a revisão do inventário, a versão de teste [0.2.7 para Windows x64](https://github.com/maryhunter177-jpg/PinceLab/releases/tag/v0.2.7) foi liberada com uma exceção específica para os 29 registros abaixo. A lista padrão do projeto continua estrita para as próximas versões.
+
+O instalador corresponde ao código `d6cf7af` e tem SHA-256 `69b0447b67f1222b9a34219a13d2d034d30153c2b4fdf19422ea429f7cea0bea`. A publicação inclui os [avisos e textos de licença](https://github.com/maryhunter177-jpg/PinceLab/releases/download/v0.2.7/THIRD-PARTY-NOTICES.txt) e as [fontes dos cinco componentes Rust sob MPL 2.0](https://github.com/maryhunter177-jpg/PinceLab/releases/download/v0.2.7/PinceLab-0.2.7-MPL-sources.zip). Os arquivos de código-fonte foram comparados com os hashes de `Cargo.lock`.
 
 ## Resultado da inspeção
 
@@ -15,7 +17,7 @@ O comando `pnpm licenses:check` percorre os pacotes instalados na árvore pnpm e
 
 Os pacotes diretamente declarados têm uma opção dentro da lista. As dependências indiretas incluem também Lightning CSS na cadeia do Vite. O relatório local completo está em `artifacts/licenses.txt`. A inspeção considera MIT, Apache-2.0, BSD, ISC e Zlib. Para expressões simples com alternativas, basta uma escolha integral permitida. Em conjunções, cada termo deve ser permitido. Pacotes sem metadados ou com expressões não reconhecidas ficam para revisão.
 
-## O que falta antes de distribuir
+## Verificações para as próximas versões
 
 1. Rever os caminhos no grafo bloqueado e distinguir os componentes de execução, os geradores e as ferramentas de desenvolvimento. Manter a lista estrita em todos.
 2. Examinar configurações de funcionalidades e versões estáveis das dependências principais. Vários caminhos chegam a bibliotecas de parsing e Unicode usadas pelo próprio Tauri. Substituir só o minificador de CSS não resolve o conjunto. Se uma troca de stack for indispensável, registrá-la e obter decisão antes da migração.

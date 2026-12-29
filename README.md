@@ -2,11 +2,15 @@
 
 O PinceLab é um estúdio de ilustração para Windows. Você pode combinar pintura, imagens de referência e curvas vetoriais na mesma camada ou separar os elementos em camadas.
 
-**Como baixar?** O PinceLab está em testes e ainda não há instalador público. A opção **Code → Download ZIP** baixa o código-fonte. Para acompanhar a disponibilidade do aplicativo para Windows, consulte [Releases](https://github.com/maryhunter177-jpg/PinceLab/releases).
+**[Baixar PinceLab 0.2.7 para Windows 10 e 11 (64 bits)](https://github.com/maryhunter177-jpg/PinceLab/releases/download/v0.2.7/PinceLab_0.2.7_x64-setup.exe)**
+
+Abra o arquivo `.exe` em Downloads e siga as instruções do instalador. Você pode abrir o PinceLab pelo menu Iniciar. Não é necessário instalar Node.js nem compilar o projeto.
+
+Esta versão de teste ainda não tem assinatura digital. O Windows pode mostrar um aviso de editor desconhecido. Confira o SHA-256 e os [avisos de terceiros na página da versão](https://github.com/maryhunter177-jpg/PinceLab/releases/tag/v0.2.7).
 
 ![PinceLab em tema escuro com um desenho a lápis, três camadas e o histórico de edição](docs/images/pincelab-estudio.png)
 
-## Estúdio de ilustração 0.2.7 · teste local
+## Estúdio de ilustração 0.2.7 · versão de teste
 
 O estúdio abre com uma folha branca de 1600 × 1200 px e requer WebView2 e WebGL2. Se você baixou o código-fonte, siga as instruções de [desenvolvimento](#desenvolvimento) para executar o aplicativo.
 

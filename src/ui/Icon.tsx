@@ -65,6 +65,8 @@ const paths: Record<string, string> = {
   swap: 'M3 8h17l-4-4m5 12H4l4 4',
   close: 'M5 5l14 14M5 19 19 5',
   save: 'M4 3h12l5 5v13H3V3Zm4 0v6h7V3M7 21v-7h10v7',
+  importImage:
+    'M14 4H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-7M2 17l5-5 4 4 4-5 7 7M7 8h.1M19 2v6m-3-3h6',
   open: 'M3 19V5h7l3 3h6v3M3 19l4-8h15l-4 9H3Z',
   file: 'M5 2h9l5 5v15H5Zm9 0v6h5m-7 4v6m-3-3h6',
   check: 'M4 12l5 5L20 6',

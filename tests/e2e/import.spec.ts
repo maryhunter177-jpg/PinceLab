@@ -1,0 +1,196 @@
+import { readFile } from 'node:fs/promises'
+import { expect, test, type Page } from '@playwright/test'
+import { encodeImage } from '../../src/engine/files/image'
+import { gunzipSync } from 'node:zlib'
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByTestId('studio-status')).toHaveAttribute('data-status', 'ready', {
+    timeout: 20000,
+  })
+  await expect(page.getByTestId('layer-row')).toHaveCount(1)
+})
+async function image(page: Page, format = 'png') {
+  const mimeType = 'image/' + format
+  const bytes = await page.evaluate(async (mime) => {
+    const surface = new OffscreenCanvas(160, 96)
+    const ctx = surface.getContext('2d')!
+    ctx.fillStyle = '#df1357'
+    ctx.fillRect(0, 0, 160, 48)
+    ctx.fillStyle = '#123456'
+    ctx.fillRect(0, 48, 160, 48)
+    const blob = await surface.convertToBlob({ type: mime })
+    if (blob.type !== mime) throw Error(blob.type)
+    return Array.from(new Uint8Array(await blob.arrayBuffer()))
+  }, mimeType)
+  return { name: 'Retrato.' + format, mimeType, buffer: Buffer.from(bytes) }
+}
+async function pasteOrDrop(page: Page, method: 'paste' | 'drop', format: string) {
+  const { name, mimeType, buffer } = await image(page, format)
+  await page.getByTestId('stage').evaluate(
+    (el, { method, name, mimeType, bytes }) => {
+      const dt = new DataTransfer()
+      dt.items.add(new File([new Uint8Array(bytes)], name, { type: mimeType }))
+      const event =
+        method === 'paste'
+          ? new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })
+          : new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true })
+      el.dispatchEvent(event)
+    },
+    { method, name, mimeType, bytes: [...buffer] },
+  )
+}
+test('JPEG — escala, opacidade, posicionamento, desenho e histórico reversível', async ({
+  page,
+}) => {
+  const field = page.getByTestId('image-input')
+  // Intercept file picking inside the headless page. No system dialog or clipboard.
+  await field.evaluate((el) =>
+    el.addEventListener('click', (e) => {
+      e.preventDefault()
+      el.setAttribute('data-picked', 'yes')
+    }),
+  )
+  await page.keyboard.press('Control+i')
+  await expect(field).toHaveAttribute('data-picked', 'yes')
+  await field.setInputFiles(await image(page, 'jpeg'))
+  await expect(page.getByTestId('place-image')).toBeVisible()
+  await expect(page.getByTestId('place-trace')).toBeChecked()
+  await page.getByTestId('place-size').fill('50')
+  await page.getByTestId('place-size').blur()
+  await expect(page.locator('#place-hint output')).toHaveText('80 × 48 px')
+  await page.getByTestId('place-opacity').press('Home')
+  await page.getByTestId('place-opacity').press('PageUp')
+  await page.getByTestId('place-opacity').press('PageUp')
+  await page.getByTestId('place-opacity').press('PageUp')
+  await page.locator('.placeSheet canvas').focus()
+  await page.keyboard.press('Shift+ArrowRight')
+  await page.screenshot({ path: 'artifacts/import-preview.png' })
+  await page.getByTestId('place-confirm').click()
+  const rows = page.getByTestId('layer-row')
+  await expect(rows).toHaveCount(3)
+  await expect(rows.nth(1)).toContainText('Retrato')
+  await expect(rows.nth(1)).toContainText('30%')
+  await expect(rows.first()).toHaveClass(/chosen/)
+  await page.getByTestId('stage').click()
+  await expect(page.getByTestId('history-entry')).toHaveCount(3)
+  const pending = page.waitForEvent('download')
+  await page.keyboard.press('Control+s')
+  const project = JSON.parse(await readFile(await (await pending).path(), 'utf8'))
+  expect(project.layers).toHaveLength(3)
+  const [paper, reference, ink] = project.layers.map((layer: { pixels: string }) =>
+    gunzipSync(Buffer.from(layer.pixels, 'base64')),
+  )
+  const index = (x: number, y: number) => (1600 * y + x) * 4
+  expect(reference[index(769, 600) + 3]).toBe(0)
+  expect(reference[index(770, 600) + 3]).toBe(255)
+  expect(reference[index(810, 586)]).toBeGreaterThan(200)
+  expect(reference[index(810, 610)]).toBeLessThan(30)
+  expect(ink[index(800, 600) + 3]).toBe(255)
+  expect(paper[index(800, 600) + 3]).toBe(0)
+  await page.keyboard.press('Control+z')
+  await expect(page.getByTestId('history-entry').nth(1)).toHaveAttribute('aria-pressed', 'true')
+  await page.keyboard.press('Control+z')
+  await expect(rows).toHaveCount(1)
+  await page.keyboard.press('Control+y')
+  await expect(rows).toHaveCount(3)
+})
+test('colar PNG, soltar WebP, cancelar, posicionar sem camada de traçado', async ({ page }) => {
+  await pasteOrDrop(page, 'paste', 'png')
+  await expect(page.getByTestId('place-image')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('place-image')).toHaveCount(0)
+  await expect(page.getByTestId('action-undo')).toBeDisabled()
+  await pasteOrDrop(page, 'drop', 'webp')
+  await expect(page.getByTestId('place-image')).toBeVisible()
+  await page.getByTestId('place-trace').uncheck()
+  const sheet = page.locator('.placeSheet canvas')
+  const box = (await sheet.boundingBox())!
+  const bounds = page.locator('.placeBounds')
+  const x = (await bounds.boundingBox())!.x
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width * 0.65, box.y + box.height * 0.6, { steps: 5 })
+  await page.mouse.up()
+  expect((await bounds.boundingBox())!.x).toBeGreaterThan(x + 10)
+  await page.getByTestId('place-confirm').click()
+  await expect(page.getByTestId('layer-row')).toHaveCount(2)
+  await expect(page.getByTestId('tool-move')).toHaveAttribute('aria-pressed', 'true')
+})
+test('SVG local, formatos adicionais e falhas sem tocar no documento', async ({ page }) => {
+  const input = page.getByTestId('image-input')
+  const send = (name: string, data: string, mimeType = 'image/svg+xml') =>
+    input.setInputFiles({ name, buffer: Buffer.from(data), mimeType })
+  await send(
+    'risco.svg',
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120"><path fill="#19583a" d="M0 0H240V120Z"/></svg>',
+  )
+  await expect(page.locator('.placeInfo').first()).toContainText('240 × 120')
+  await page.getByTestId('place-confirm').click()
+  await expect(page.getByTestId('layer-row')).toHaveCount(3)
+  await send('retrato.ppm', 'P3 1 1 255 255 0 0', 'application/octet-stream')
+  await expect(page.getByTestId('place-image')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await send(
+    'externo.svg',
+    '<svg xmlns="http://www.w3.org/2000/svg"><image href="https://invalid.invalid/test.png"/></svg>',
+  )
+  await expect(page.locator('.toast')).toContainText('SVG')
+  await send('quebrado.jpg', 'invalid', 'image/jpeg')
+  await expect(page.locator('.toast')).toContainText('danificado')
+  await expect(page.getByTestId('layer-row')).toHaveCount(3)
+  await expect(page.getByTestId('history-entry')).toHaveCount(2)
+})
+
+test('GIF, ICO, BMP, TIFF e projeto como referência sem substituir o desenho', async ({ page }) => {
+  test.setTimeout(90000)
+  const input = page.getByTestId('image-input')
+  const icon = await image(page)
+  const header = Buffer.alloc(22)
+  header.writeUInt16LE(1, 2)
+  header.writeUInt16LE(1, 4)
+  header[6] = 160
+  header[7] = 96
+  header.writeUInt16LE(1, 10)
+  header.writeUInt16LE(32, 12)
+  header.writeUInt32LE(icon.buffer.length, 14)
+  header.writeUInt32LE(22, 18)
+  const pixels = new Uint8ClampedArray(40 * 16 * 4).fill(230)
+  for (const file of [
+    {
+      name: 'a.gif',
+      mimeType: 'image/gif',
+      buffer: Buffer.from('R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==', 'base64'),
+    },
+    { name: 'b.ico', mimeType: 'image/x-icon', buffer: Buffer.concat([header, icon.buffer]) },
+    {
+      name: 'c.bmp',
+      mimeType: 'image/bmp',
+      buffer: Buffer.from(await encodeImage(pixels, 40, 16, 'bmp')),
+    },
+    {
+      name: 'd.tiff',
+      mimeType: 'image/tiff',
+      buffer: Buffer.from(await encodeImage(pixels, 40, 16, 'tiff')),
+    },
+  ]) {
+    await input.setInputFiles(file)
+    await expect(page.getByTestId('place-image')).toBeVisible({ timeout: 15000 })
+    await page.keyboard.press('Escape')
+  }
+  await page.getByTestId('stage').click()
+  await expect(page.getByTestId('action-undo')).toBeEnabled()
+  const pending = page.waitForEvent('download')
+  await page.keyboard.press('Control+s')
+  const project = await readFile(await (await pending).path())
+  await input.setInputFiles({
+    buffer: project,
+    name: 'Obra.pincelab',
+    mimeType: 'application/json',
+  })
+  await expect(page.getByTestId('place-image')).toBeVisible({ timeout: 15000 })
+  await page.getByTestId('place-confirm').click()
+  await expect(page.getByTestId('layer-row')).toHaveCount(3)
+  await expect(page.getByTestId('layer-row').nth(1)).toContainText('Obra')
+  await expect(page.getByTestId('history-entry')).toHaveCount(3)
+})

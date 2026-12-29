@@ -13,7 +13,7 @@ const icon = pick('icon-', '.svg')
 const data = 'data:image/svg+xml;base64,' + Buffer.from(read(icon)).toString('base64')
 let js = read(pick('index-', '.js')).replaceAll('/assets/' + icon, data)
 const css = read(pick('index-', '.css')).replaceAll('/assets/' + icon, data)
-for (const prefix of ['drawing.worker-', 'studio.worker-']) {
+for (const prefix of ['drawing.worker-', 'studio.worker-', 'import.worker-']) {
   const worker = pick(prefix, '.js')
   const source = read(worker)
   const path = '/assets/' + worker
@@ -69,6 +69,17 @@ try {
   await expect.poll(async () => (await paper.screenshot()).equals(before)).toBe(false)
   expect(errors).toEqual([])
   await page.screenshot({ path: 'artifacts/preview.png' })
+  await page.getByTestId('image-input').setInputFiles({
+    name: 'sample.svg',
+    mimeType: 'image/svg+xml',
+    buffer: Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="200"><path fill="#387ab7" d="M0 0H240V200Z"/></svg>',
+    ),
+  })
+  await expect(page.getByTestId('place-image')).toBeVisible({ timeout: 15000 })
+  await page.getByTestId('place-confirm').click()
+  await expect(page.getByTestId('layer-row')).toHaveCount(3)
+  expect(errors).toEqual([])
   console.log(dest, 'ok')
 } finally {
   await browser.close()

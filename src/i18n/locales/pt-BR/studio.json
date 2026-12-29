@@ -1,4 +1,16 @@
 {
+  "importImage": "Importar imagem",
+  "dropImage": "Solte a imagem para adicionar como camada",
+  "pasteImage": "Colar imagem",
+  "badImage": "O formato não é compatível ou o arquivo está danificado.",
+  "imageLimit": "A imagem deve ter até 8192 px por lado, 32 megapixels e 128 MiB.",
+  "localImage": "Copie a imagem ou solte um arquivo local. Links da internet não são carregados.",
+  "reference": "Referência",
+  "traceLayer": "Desenho",
+  "traceReady": "Imagem adicionada. A camada de desenho está selecionada.",
+  "imageReady": "Imagem adicionada como camada.",
+  "oneImage": "Importe uma imagem por vez.",
+  "unsafeSvg": "Este SVG contém conteúdo externo ou interativo não permitido.",
   "file": "Arquivo",
   "new": "Novo",
   "open": "Abrir projeto",
@@ -183,5 +195,13 @@
   "exportTIFF": "Exportar TIFF",
   "projectHint": "Mantém as camadas, os grupos e as curvas editáveis.",
   "alphaHint": "Salva uma imagem com as camadas combinadas e opção de transparência.",
-  "flatHint": "Combina as camadas e aplica fundo branco às áreas transparentes."
+  "flatHint": "Combina as camadas e aplica fundo branco às áreas transparentes.",
+  "placeTitle": "Importar imagem como camada",
+  "placeFit": "Encaixar",
+  "placeCenter": "Centralizar",
+  "placeScale": "Escala",
+  "placeTrace": "Criar uma camada de desenho acima da imagem",
+  "placeHint": "Arraste a imagem ou use as setas para posicioná-la.",
+  "placeImport": "Importar",
+  "placePreview": "Prévia da imagem na prancheta"
 }

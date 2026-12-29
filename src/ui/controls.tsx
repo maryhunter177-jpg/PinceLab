@@ -26,6 +26,7 @@ export const menus = {
   file: [
     'new',
     'open',
+    'importImage',
     'save',
     'saveAs',
     'exportPNG',
@@ -55,6 +56,8 @@ export const tools: Tool[] = [
 export const hotkeys: Partial<Record<Label, string>> = {
   new: 'Ctrl+N',
   open: 'Ctrl+O',
+  importImage: 'Ctrl+I',
+  pasteImage: 'Ctrl+V',
   save: 'Ctrl+S',
   saveAs: 'Ctrl+Shift+S',
   undo: 'Ctrl+Z',

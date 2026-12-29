@@ -229,6 +229,32 @@ body,
     margin-left: auto;
     gap: 8px;
   }
+  .importAction {
+    border: 1px solid var(--line);
+    font-weight: 600;
+    background: var(--soft);
+    height: 29px;
+    color: var(--accent);
+  }
+  .importAction:hover {
+    background: var(--active);
+  }
+  .dropImage {
+    position: fixed;
+    inset: 12px;
+    z-index: 30;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    background: color-mix(in srgb, var(--surface) 87%, transparent);
+    border: 2px dashed var(--accent);
+    color: var(--accent);
+    border-radius: 8px;
+  }
   .end select {
     font-weight: 500;
     letter-spacing: 0.2px;
@@ -802,7 +828,8 @@ body,
     .documentName {
       display: none;
     }
-    .save span {
+    .save span,
+    .importAction span {
       display: none;
     }
     .menu > button {

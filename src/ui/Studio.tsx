@@ -19,6 +19,10 @@ import {
   type Tool,
 } from '../application/studio'
 import i18n, { type Label } from '../i18n'
+import { importImage } from '../application/importImage'
+import type { ImageSource } from '../application/studio'
+import { PlaceImage } from './PlaceImage'
+import { Icon } from './Icon'
 import { App } from './App'
 import { Colors } from './Colors'
 import { Dialog, type Modal } from './Dialogs'
@@ -59,6 +63,7 @@ type Continuation = 'close' | 'open' | 'new'
 const shortcuts: Record<string, Action> = {
   n: 'new',
   o: 'open',
+  i: 'importImage',
   s: 'save',
   z: 'undo',
   y: 'redo',
@@ -71,6 +76,9 @@ const shortcuts: Record<string, Action> = {
 }
 const cmdErrors: Record<string, Label> = {
   file: 'badFile',
+  badImage: 'badImage',
+  imageLimit: 'imageLimit',
+  unsafeSvg: 'unsafeSvg',
   version: 'version',
   limit: 'limit',
   locked: 'locked',
@@ -93,6 +101,9 @@ export function Studio() {
   const [diag, diagnose] = useState(false),
     [modal, dialog] = useState<Modal | null>(null),
     [busy, working] = useState(false)
+  const [image, preview] = useState<ImageSource | null>(null)
+  const [dragging, highlight] = useState(false)
+  const imageInput = useRef<HTMLInputElement>(null)
   const [notice, message] = useState<Label | null>(null)
   const [pan, hand] = useState(false),
     [alt, picker] = useState(false)
@@ -132,7 +143,7 @@ export function Studio() {
     width: doc.width,
     height: doc.height,
     view: v,
-    blocked: diag || !!modal || busy || gpu !== 'ready',
+    blocked: diag || !!modal || !!image || busy || gpu !== 'ready',
     pan,
     alt,
   })
@@ -144,6 +155,81 @@ export function Studio() {
     window.clearTimeout(timer.current)
     timer.current = window.setTimeout(() => message(null), 4200)
   }
+  async function importFile(files: FileList | null) {
+    if (live.current.blocked || !files?.length) return
+    if (files.length > 1) {
+      notify('oneImage')
+      return
+    }
+    live.current.blocked = true
+    connection.current?.cancel()
+    hand(false)
+    picker(false)
+    live.current.shift = false
+    message(null)
+    working(true)
+    try {
+      const next = await importImage(files[0], t('reference'))
+      preview(next)
+    } catch (e) {
+      notify(e instanceof Error ? (cmdErrors[e.message] ?? 'badImage') : 'badImage')
+    } finally {
+      working(false)
+    }
+  }
+  useEffect(() => {
+    function paste(e: ClipboardEvent) {
+      if (
+        live.current.blocked ||
+        (e.target instanceof HTMLElement &&
+          e.target.matches(
+            'input:not([type]),input[type=text],input[type=number],textarea,[contenteditable=true]',
+          ))
+      )
+        return
+      const data = e.clipboardData
+      if (!data) return
+      if (data.files.length) {
+        e.preventDefault()
+        void importFile(data.files)
+      } else if (data.types.includes('text/uri-list') || data.types.includes('text/html'))
+        notify('localImage')
+    }
+    function over(e: DragEvent) {
+      e.preventDefault()
+      if (e.dataTransfer) {
+        const ready = !live.current.blocked && e.dataTransfer.types.includes('Files')
+        e.dataTransfer.dropEffect = ready ? 'copy' : 'none'
+        highlight(ready)
+      }
+    }
+    function leave(e: DragEvent) {
+      if (!e.relatedTarget) highlight(false)
+    }
+    function drop(e: DragEvent) {
+      e.preventDefault()
+      highlight(false)
+      if (live.current.blocked) return
+      const files = e.dataTransfer?.files
+      if (files?.length) void importFile(files)
+      else notify('localImage')
+    }
+    function blur() {
+      highlight(false)
+    }
+    window.addEventListener('paste', paste)
+    window.addEventListener('dragover', over)
+    window.addEventListener('dragleave', leave)
+    window.addEventListener('drop', drop)
+    window.addEventListener('blur', blur)
+    return () => {
+      window.removeEventListener('paste', paste)
+      window.removeEventListener('dragover', over)
+      window.removeEventListener('dragleave', leave)
+      window.removeEventListener('drop', drop)
+      window.removeEventListener('blur', blur)
+    }
+  })
   function change(next: View) {
     fitMode.current = false
     live.current.view = next
@@ -249,6 +335,11 @@ export function Studio() {
       case 'ready':
         status(reply.ok ? 'ready' : 'gpu')
         break
+      case 'placed':
+        working(false)
+        config((old) => ({ ...old, tool: reply.trace ? 'brush' : 'move' }))
+        notify(reply.trace ? 'traceReady' : 'imageReady')
+        break
       case 'loaded':
         fitNext.current = true
         working(false)
@@ -353,6 +444,9 @@ export function Studio() {
       return
     }
     switch (key) {
+      case 'importImage':
+        imageInput.current?.click()
+        break
       case 'new':
       case 'open':
         request(key)
@@ -436,6 +530,7 @@ export function Studio() {
       }
       if (
         diag ||
+        image ||
         busy ||
         modal ||
         (e.defaultPrevented && !(e.ctrlKey && ['0', '+', '=', '-'].includes(key)))
@@ -512,6 +607,24 @@ export function Studio() {
   return (
     <>
       <div className="studio" inert={diag}>
+        <input
+          type="file"
+          ref={imageInput}
+          hidden
+          data-testid="image-input"
+          aria-label={t('importImage')}
+          onChange={(e) => {
+            const input = e.currentTarget
+            void importFile(input.files)
+            input.value = ''
+          }}
+        />
+        {dragging && (
+          <div className="dropImage">
+            <Icon name="importImage" size={25} />
+            {t('dropImage')}
+          </div>
+        )}
         <Top {...options} view={v} grid={grid} change={change} collapsed={collapsed} />
         <main>
           <aside className="left">
@@ -549,6 +662,24 @@ export function Studio() {
           <div className={'toast' + (busy ? ' busy' : '')} role="status">
             {t(busy ? 'busy' : gpu === 'gpu' ? 'gpu' : notice!)}
           </div>
+        )}
+        {image && (
+          <PlaceImage
+            image={image}
+            doc={doc}
+            mini={mini}
+            close={() => preview(null)}
+            submit={(placement) => {
+              preview(null)
+              working(true)
+              send({
+                op: 'place',
+                image,
+                placement,
+                drawName: t('traceLayer') + ' ' + (doc.layers.length + 1),
+              })
+            }}
+          />
         )}
         {modal && (
           <Dialog

@@ -140,6 +140,16 @@ export function Top({
         </nav>
         <div className="end">
           <button
+            className="importAction"
+            data-testid="import-image"
+            title={t('importImage') + ' · ' + hotkeys.importImage}
+            aria-label={t('importImage')}
+            onClick={() => act('importImage')}
+          >
+            <Icon name="importImage" size={17} />
+            <span>{t('importImage')}</span>
+          </button>
+          <button
             className="save"
             data-testid="save-project"
             onClick={() => act('save')}

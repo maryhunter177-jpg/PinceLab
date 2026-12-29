@@ -1,4 +1,16 @@
 {
+  "importImage": "Import image",
+  "dropImage": "Drop the image to add it as a layer",
+  "pasteImage": "Paste image",
+  "badImage": "Unsupported format or damaged image.",
+  "imageLimit": "Each image may be up to 8192 px per side, 32 megapixels and 128 MiB.",
+  "localImage": "Copy the image or drop a local file. Internet links are not loaded.",
+  "reference": "Reference",
+  "traceLayer": "Drawing",
+  "traceReady": "Image added. The drawing layer is selected.",
+  "imageReady": "Image added as a layer.",
+  "oneImage": "Import one image at a time.",
+  "unsafeSvg": "External or interactive SVG content is not allowed.",
   "file": "File",
   "new": "New",
   "open": "Open project",
@@ -183,5 +195,13 @@
   "exportTIFF": "Export TIFF",
   "projectHint": "Keeps layers, groups and curves editable.",
   "alphaHint": "Saves a flattened image with optional transparency.",
-  "flatHint": "Flattens the image onto a white background."
+  "flatHint": "Flattens the image onto a white background.",
+  "placeTitle": "Import image as a layer",
+  "placeFit": "Fit",
+  "placeCenter": "Center",
+  "placeScale": "Scale",
+  "placeTrace": "Create a drawing layer above the image",
+  "placeHint": "Drag the image or use the arrow keys to position it.",
+  "placeImport": "Import",
+  "placePreview": "Image preview on the artboard"
 }

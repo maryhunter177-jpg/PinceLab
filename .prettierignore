@@ -1,0 +1,8 @@
+docs/SPEC.md
+.tools
+dist
+src-tauri
+pnpm-lock.yaml
+test-results
+artifacts
+playwright-report

@@ -15,7 +15,7 @@ function layer(rgba: number[], options: Partial<Layer> = {}): Layer {
     clip: false,
     opacity: 1,
     blend: 'normal',
-    pixels: new Uint8ClampedArray(rgba),
+    pixels: rgba.length ? new Uint8ClampedArray(rgba) : undefined,
     ...options,
   }
 }
@@ -93,6 +93,22 @@ describe('straight RGBA compositing', () => {
     expect([...compose(art)]).toEqual([128, 0, 0, 255])
     child.clip = true
     expect([...compose(art)]).toEqual(red)
+  })
+
+  it('composes editable vectors over pixels before applying the shared opacity', () => {
+    const shape = makeShape(
+      'rectangle',
+      { x: 0, y: 0 },
+      { x: 1, y: 1 },
+      { stroke: null, fill: '#ff0000', width: 1 },
+    )
+    for (const type of ['raster', 'vector'] as const) {
+      const mixed = layer([...blue, ...blue], { type, shapes: [shape], opacity: 0.5 })
+      expect([...compose({ ...project(mixed), width: 2 })]).toEqual([
+        255, 0, 0, 128, 0, 0, 255, 128,
+      ])
+      expect([...mixed.pixels!]).toEqual([...blue, ...blue])
+    }
   })
 
   it('invalidates vector snapshots after size or immutable content changes', () => {

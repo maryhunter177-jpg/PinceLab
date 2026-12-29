@@ -1,4 +1,4 @@
-# Projeto PinceLab 1
+# Projeto PinceLab
 
 Um arquivo `.pincelab` contém um objeto JSON em UTF-8. A extensão identifica um projeto editável. PNG, JPG, WebP, BMP, TIFF e SVG são exportações separadas. O formato segue o pedido atualizado para o estúdio local.
 
@@ -44,7 +44,9 @@ Um arquivo `.pincelab` contém um objeto JSON em UTF-8. A extensão identifica u
 ## Campos e limites
 
 - Os campos da raiz são obrigatórios. `width` e `height` representam dimensões inteiras em pixels, de 1 a 8.192. `white` define se há papel branco sob a composição. A ordem das camadas vai da base ao topo e a raiz deve conter ao menos uma camada.
-- Há no máximo 128 camadas no conjunto do documento, incluindo grupos, com até 12 níveis contando a raiz como primeiro nível. Cada camada tem os campos comuns mostrados no exemplo e exatamente um conteúdo de acordo com `type`.
+- Há no máximo 128 camadas no conjunto do documento, incluindo grupos, com até 12 níveis contando a raiz como primeiro nível.
+- O leitor aceita as versões 1 e 2 do projeto. O editor grava a versão 1 enquanto cada camada guardar apenas o conteúdo correspondente ao seu tipo. A versão 2 permite que uma camada `raster` também guarde `shapes` e que uma camada `vector` também guarde `pixels`. Os grupos continuam contendo apenas `children`. Projetos com conteúdo misto na mesma camada exigem o PinceLab 0.2.5 ou posterior.
+- Dentro da camada, as formas são compostas sobre os pixels antes da aplicação de opacidade, recorte e mesclagem. Cada buffer de pixels conta para o limite de memória, inclusive em camadas do tipo `vector`.
 - Os identificadores de camadas e formas são únicos no projeto e contêm de 1 a 128 letras ASCII, dígitos, hífens ou sublinhados. Nomes de camadas aceitam até 1.024 unidades UTF-16.
 - `visible`, `locked`, `clip` e `alphaLock` são booleanos. A opacidade varia de 0 a 1. Os modos disponíveis são `normal`, `multiply`, `screen`, `overlay`, `lighten` e `darken`.
 - O arquivo pode ter até 448 MiB. O total dos buffers raster descomprimidos pode chegar a 384 MiB. Os limites são independentes. Dados pouco compressíveis podem ultrapassar o limite do arquivo após a codificação.
@@ -67,9 +69,9 @@ O leitor limita a profundidade e a quantidade de estruturas antes de interpretar
 
 No Windows, a interface fornece apenas um nome sugerido. O aplicativo pede o destino em diálogo nativo e confirma a substituição de arquivos existentes. O Rust grava um arquivo temporário no mesmo diretório, sincroniza, confere o tamanho e compara os bytes com o conteúdo original antes da substituição. Ao gravar em um novo destino, preserva um eventual arquivo criado por outro processo durante a escrita. Cancelar o diálogo mantém o documento em memória. No navegador, a gravação usa o mecanismo de download e a confirmação final fica a cargo do navegador.
 
-## Importar como camada
+## Importar na camada ativa
 
-Cada importação insere uma referência raster no topo da composição. A escala é proporcional às dimensões originais. Só os pixels dentro da folha entram no projeto. A opacidade continua editável no painel de camadas. Se solicitada, a camada vazia para desenho é criada na mesma operação de histórico. Cancelar a prévia preserva o documento.
+A importação combina os pixels da imagem com os da camada ativa e preserva os vetores. Só os pixels dentro da folha entram no projeto. A prévia usa a miniatura da composição e pode diferir do resultado em camadas cobertas, recortadas ou com mesclagem. Na opção de desenho separado sobre uma camada vazia padrão, a opacidade da referência continua ajustável pelo painel. A nova camada de desenho só é criada mediante seleção explícita, logo acima do destino. Ctrl+Z desfaz a operação inteira.
 
 | Origem | Conteúdo lido |
 | --- | --- |
@@ -89,4 +91,4 @@ O PNG usa RGBA8 direto e indica espaço sRGB. O JPEG usa qualidade 0,95 e compõ
 
 WebP usa o codificador do WebView2, com suporte a transparência. BMP combina a arte sobre branco e grava BGR de 24 bits por pixel com linhas alinhadas em quatro bytes. TIFF usa RGBA de 8 bits por canal, alfa não associado e faixas sem compressão a 96 dpi. Os formatos de imagem combinam as camadas.
 
-O SVG inclui as formas vetoriais visíveis, os grupos e suas propriedades de composição. Camadas raster ficam de fora. As camadas recortadas só aparecem quando sua base também foi exportada. A cor do papel é respeitada. Para preservar todas as camadas editáveis, mantenha o arquivo de projeto.
+O SVG inclui as formas vetoriais visíveis de qualquer camada, os grupos e suas propriedades de composição. Os pixels ficam de fora. As camadas recortadas só aparecem quando sua base também foi exportada. A cor do papel é respeitada. Para preservar todas as camadas editáveis, mantenha o arquivo de projeto.

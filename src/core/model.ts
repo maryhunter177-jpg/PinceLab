@@ -78,9 +78,10 @@ export type Settings = {
   straight: boolean
   ctrl?: boolean
   secondaryAt?: { x: number; y: number }
-  layerName: string
 }
 export type LayerInfo = Omit<Layer, 'children' | 'shapes' | 'pixels'> & {
+  hasPixels?: boolean
+  hasShapes?: boolean
   depth: number
   parent: string | null
   index: number

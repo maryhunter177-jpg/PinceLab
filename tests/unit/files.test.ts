@@ -55,7 +55,7 @@ describe('projetos .pincelab', () => {
   it('rejeita JSON incompleto, versões futuras e propriedades extras', async () => {
     const doc = JSON.parse(text(await encodeProject(fixture())))
     await expect(decodeProject('{')).rejects.toThrow('file')
-    await expect(decodeProject(JSON.stringify({ ...doc, version: 2 }))).rejects.toThrow('version')
+    await expect(decodeProject(JSON.stringify({ ...doc, version: 3 }))).rejects.toThrow('version')
     await expect(decodeProject(JSON.stringify({ ...doc, unexpected: true }))).rejects.toThrow(
       'file',
     )

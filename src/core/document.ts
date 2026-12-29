@@ -37,6 +37,8 @@ export function list(layers: Layer[], depth = 0, parent: string | null = null): 
         id,
         name,
         type,
+        hasPixels: !!l.pixels,
+        hasShapes: !!l.shapes?.length,
         visible,
         locked,
         alphaLock,
@@ -86,7 +88,7 @@ export function duplicate(layer: Layer): Layer {
 }
 export type Snapshot = { doc: Project; active: string }
 export type Entry = Snapshot & { label: string; revision: number }
-export function checkLimits(doc: Project) {
+export function checkLimits(doc: Project, additionalBuffers = 0) {
   const layers = list(doc.layers)
   if (
     !validSize(doc.width, doc.height) ||
@@ -94,7 +96,8 @@ export function checkLimits(doc: Project) {
     layers.some(
       (l) => l.depth >= 12 || l.name.length > 1024 || !(l.opacity >= 0 && l.opacity <= 1),
     ) ||
-    layers.filter((l) => l.type === 'raster').length * doc.width * doc.height * 4 > maxBytes
+    (layers.filter((l) => l.hasPixels).length + additionalBuffers) * doc.width * doc.height * 4 >
+      maxBytes
   )
     throw Error('limit')
 }
@@ -218,8 +221,10 @@ export function transformLayer(
       ...l,
       children: l.children.map((child) => transformLayer(child, w, h, nw, nh, m, mask)),
     }
-  if (l.shapes) return { ...l, shapes: l.shapes.map((s) => mapShape(s, m)) }
-  const src = l.pixels!,
+  const transformed =
+    l.shapes && (!mask || !l.pixels) ? { ...l, shapes: l.shapes.map((s) => mapShape(s, m)) } : l
+  if (!l.pixels) return transformed
+  const src = l.pixels,
     pixels = new Uint8ClampedArray(nw * nh * 4)
   const from = new Uint32Array(src.buffer, src.byteOffset, src.length / 4),
     to = new Uint32Array(pixels.buffer)
@@ -241,7 +246,7 @@ export function transformLayer(
         pixels[i * 4 + 3] = (a + b) * 255
       }
     }
-  return { ...l, pixels }
+  return { ...transformed, pixels }
 }
 export function transformDocument(
   doc: Project,

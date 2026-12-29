@@ -109,8 +109,17 @@ function stack(layers: Layer[], w: number, h: number): Uint8ClampedArray | undef
     if (!layer.visible || layer.opacity <= 0 || (layer.clip && !base)) continue
     let pixels: Uint8ClampedArray | undefined
     if (layer.type === 'group') pixels = stack(layer.children ?? [], w, h)
-    else if (layer.type === 'raster') pixels = layer.pixels
-    else if (layer.shapes?.length) pixels = rasterize(layer.shapes, w, h)
+    else {
+      pixels = layer.pixels
+      if (layer.shapes?.length) {
+        const paths = rasterize(layer.shapes, w, h)
+        if (pixels) {
+          // Isolate both parts before applying opacity, clipping or blend mode.
+          pixels = pixels.slice()
+          over(pixels, paths, 1, 'normal')
+        } else pixels = paths
+      }
+    }
     if (!pixels) continue
     const opacity = Math.min(1, layer.opacity)
     if (!result && opacity === 1) {

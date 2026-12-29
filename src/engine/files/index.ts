@@ -16,7 +16,7 @@ const layerKeys = [
   'opacity',
   'blend',
 ]
-const metadata = { schema: 'pincelab', version: 1, encoding: 'gzip+base64' }
+const metadata = { schema: 'pincelab', version: 2, encoding: 'gzip+base64' }
 
 function check(condition: unknown): asserts condition {
   if (!condition) throw Error('file')
@@ -45,9 +45,10 @@ function validate(doc: unknown, wire: boolean) {
   if (wire) {
     check(doc.schema === metadata.schema && doc.encoding === metadata.encoding)
     if (typeof doc.version === 'number' && doc.version > metadata.version) throw Error('version')
-    check(doc.version === metadata.version)
+    check(doc.version === 1 || doc.version === metadata.version)
   }
   const { width, height, white, layers } = doc
+  const legacy = wire && doc.version === 1
   check(typeof width === 'number' && typeof height === 'number' && validSize(width, height))
   check(typeof white === 'boolean' && Array.isArray(layers) && layers.length > 0)
   const layerBytes = width * height * 4
@@ -76,8 +77,15 @@ function validate(doc: unknown, wire: boolean) {
           Array.isArray(layer.children) && layer.shapes === undefined && layer.pixels === undefined,
         )
         visit(layer.children, depth + 1)
-      } else if (layer.type === 'raster') {
-        check(layer.shapes === undefined && layer.children === undefined)
+        continue
+      }
+      check(layer.children === undefined)
+      check(layer.type === 'raster' || layer.type === 'vector')
+      if (layer.type === 'raster') check(layer.pixels !== undefined)
+      if (layer.type === 'vector') check(layer.shapes !== undefined)
+      if (legacy)
+        check(layer.type === 'raster' ? layer.shapes === undefined : layer.pixels === undefined)
+      if (layer.pixels !== undefined) {
         check((rasters.length + 1) * layerBytes <= maxBytes)
         if (wire) {
           const data = layer.pixels
@@ -88,13 +96,9 @@ function validate(doc: unknown, wire: boolean) {
           check(layer.pixels instanceof Uint8ClampedArray && layer.pixels.length === layerBytes)
         }
         rasters.push(layer)
-      } else {
-        check(
-          layer.type === 'vector' &&
-            layer.children === undefined &&
-            layer.pixels === undefined &&
-            Array.isArray(layer.shapes),
-        )
+      }
+      if (layer.shapes !== undefined) {
+        check(Array.isArray(layer.shapes))
         for (const shape of layer.shapes) {
           check(++shapeCount <= maxShapes)
           record(shape, ['id', 'nodes', 'closed', 'stroke', 'fill', 'width'])
@@ -184,11 +188,13 @@ async function unpack(data: string, size: number) {
 export async function encodeProject(doc: Project): Promise<Uint8Array> {
   validate(doc, false)
   let encoded = 0
+  let version = 1
   async function layers(items: Layer[]): Promise<unknown[]> {
     const result: unknown[] = []
     for (const item of items) {
       if (item.children) result.push({ ...item, children: await layers(item.children) })
       else if (item.pixels) {
+        if (item.shapes) version = 2
         const pixels = await pack(item.pixels)
         encoded += pixels.length
         check(encoded <= maxFile)
@@ -197,7 +203,8 @@ export async function encodeProject(doc: Project): Promise<Uint8Array> {
     }
     return result
   }
-  const text = JSON.stringify({ ...metadata, ...doc, layers: await layers(doc.layers) })
+  const stored = await layers(doc.layers)
+  const text = JSON.stringify({ ...metadata, version, ...doc, layers: stored })
   check(text.length <= maxFile)
   const data = new TextEncoder().encode(text)
   check(data.byteLength <= maxFile)

@@ -57,7 +57,7 @@ export function svg(project: Project): string {
     let base: string | undefined
     for (const layer of items) {
       if (!layer.clip) base = undefined
-      if (!layer.visible || layer.opacity <= 0 || layer.type === 'raster') continue
+      if (!layer.visible || layer.opacity <= 0) continue
       if (layer.clip && !base) continue
       const children =
         layer.type === 'group'

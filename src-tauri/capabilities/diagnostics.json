@@ -7,6 +7,7 @@
     "allow-export-log",
     "allow-open-project",
     "allow-save-file",
+    "allow-decode-image",
     "core:event:allow-listen",
     "core:event:allow-unlisten",
     "core:window:allow-destroy"

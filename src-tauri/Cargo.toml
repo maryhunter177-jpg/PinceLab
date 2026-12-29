@@ -1,6 +1,6 @@
 [package]
 name = "pincelab"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2021"
 publish = false
 
@@ -12,6 +12,7 @@ tauri = { version = "2", default-features = false, features = ["wry", "compressi
 serde_json = { version = "1", features = ["raw_value"] }
 tempfile = "3"
 percent-encoding = "2"
+windows = { version = "0.62.2", features = ["Win32_Graphics_Imaging", "Win32_System_Com"] }
 windows-sys = { version = "0.101", features = ["Win32_Foundation", "Win32_UI_Controls_Dialogs"] }
 
 [profile.release]

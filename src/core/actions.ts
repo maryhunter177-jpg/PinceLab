@@ -1,8 +1,23 @@
 import type { Layer, LayerInfo, Shape, Settings, Point } from './model'
 export type Style = Pick<Shape, 'fill' | 'stroke' | 'width'>
+export interface ImageSource {
+  width: number
+  height: number
+  pixels: Uint8ClampedArray
+  name: string
+}
+export interface Placement {
+  x: number
+  y: number
+  width: number
+  height: number
+  opacity: number
+  trace: boolean
+}
 export type Command =
   | { op: 'new'; width: number; height: number; white: boolean; name: string }
   | { op: 'open'; text: string }
+  | { op: 'place'; image: ImageSource; placement: Placement; drawName: string }
   | {
       op: 'save'
       kind: 'pincelab' | 'png' | 'jpg' | 'svg' | 'webp' | 'bmp' | 'tiff'
@@ -74,5 +89,6 @@ export type Reply = { v: 1 } & (
   | { type: 'color'; color: string }
   | { type: 'error'; code: string }
   | { type: 'loaded' }
+  | { type: 'placed'; trace: boolean }
   | { type: 'file'; kind: string; bytes: Uint8Array; revision: number }
 )

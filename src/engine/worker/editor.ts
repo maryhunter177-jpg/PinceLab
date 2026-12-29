@@ -27,6 +27,7 @@ import {
   type PaintTool,
 } from '../../core/model'
 import type { Command, Reply, Style, StudioState } from '../../core/actions'
+import { placeImage } from '../raster/place'
 import { compose } from '../compositor'
 import { Stroke, fillPixels, floodMask, shapeMask } from '../raster'
 import { makeShape, hitShape, svg } from '../vector'
@@ -553,6 +554,15 @@ export class Editor {
         this.reset(fresh(c.width, c.height, c.white, c.name), 'new')
         this.send({ v: 1, type: 'loaded' })
         break
+      case 'place': {
+        const next = placeImage(doc, c.image, c.placement, c.drawName)
+        this.commit(next, 'importImage')
+        this.selection = null
+        this.resetTools()
+        this.state()
+        this.send({ v: 1, type: 'placed', trace: c.placement.trace })
+        return
+      }
       case 'open':
         this.reset(await decodeProject(c.text), 'open')
         this.send({ v: 1, type: 'loaded' })

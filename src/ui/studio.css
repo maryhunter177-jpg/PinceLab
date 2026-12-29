@@ -184,6 +184,15 @@ body,
   }
   .brand b {
     font-weight: 700;
+    white-space: nowrap;
+  }
+  .brand small {
+    margin-left: 2px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
   }
   nav {
     height: 100%;

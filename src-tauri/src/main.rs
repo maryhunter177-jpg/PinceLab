@@ -11,7 +11,8 @@ fn main() {
     tauri::Builder::default()
         .setup(|app| {
             let window = app.get_webview_window("main").ok_or("WINDOW_MISSING")?;
-            window.set_title(&app.package_info().name)?;
+            let package = app.package_info();
+            window.set_title(&format!("{} {}", package.name, package.version))?;
             pen::attach(&window);
             Ok(())
         })

@@ -29,6 +29,12 @@ async function download(page: Page, key: string) {
   return { name: file.suggestedFilename(), buffer: await readFile(await file.path()) }
 }
 test('preferências persistem e o diagnóstico preserva o documento', async ({ page }) => {
+  const { productName } = JSON.parse(await readFile('src-tauri/tauri.conf.json', 'utf8'))
+  const { version } = JSON.parse(await readFile('package.json', 'utf8'))
+  const title = productName + ' ' + version
+  await expect(page.locator('.brand b')).toHaveText(title)
+  await expect(page.locator('.brand small')).toBeVisible()
+  await expect(page).toHaveTitle(title + ' · Sem título')
   const failures: string[] = []
   page.on('pageerror', (e) => failures.push(e.message))
   await page.getByTestId('theme').click()
@@ -37,6 +43,8 @@ test('preferências persistem e o diagnóstico preserva o documento', async ({ p
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await expect(page.locator('html')).toHaveAttribute('lang', 'en-US')
+  await expect(page.locator('.brand b')).toHaveText(title)
+  expect(await page.title()).toContain(title)
   await expect(page.getByTestId('layer-row')).toHaveCount(1)
   await page.getByTestId('language').selectOption('es')
   await expect(page.getByTestId('menu-file')).toHaveText('Archivo')
@@ -44,6 +52,7 @@ test('preferências persistem e o diagnóstico preserva o documento', async ({ p
   await draw(page)
   await page.screenshot({ path: 'artifacts/studio-dark.png' })
   await command(page, 'help', 'diagnostic')
+  await expect(page.locator('.diagnostics header b')).toHaveText(title)
   await expect(page.getByTestId('status')).toHaveAttribute('data-status', 'ready')
   await page.keyboard.press('Control+z')
   await page

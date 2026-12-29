@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { appName, attach, emptyMetrics, type State } from '../application/diagnostics'
+import { appTitle, attach, emptyMetrics, type State } from '../application/diagnostics'
 import logo from '../../src-tauri/icons/icon.svg'
 
 const icons = {
@@ -198,7 +198,7 @@ export function App({ onBack }: { onBack: () => void }) {
     <>
       <header>
         <img src={logo} alt="" />
-        <b>{appName}</b>
+        <b>{appTitle}</b>
         <h1>{t('title')}</h1>
         <button
           className="help"

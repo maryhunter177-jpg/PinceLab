@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { appName } from '../application/diagnostics'
+import { appName, appVersion } from '../application/diagnostics'
 import { rotateView, zoom, type View } from '../application/studio'
 import logo from '../../src-tauri/icons/icon.svg'
 import { Button, menus, disabled, hotkeys, isBrush, type Action } from './controls'
@@ -95,7 +95,9 @@ export function Top({
       <header>
         <div className="brand">
           <img src={logo} alt={''} />
-          <b>{appName}</b>
+          <b>
+            {appName} <small>{appVersion}</small>
+          </b>
         </div>
         <nav ref={nav}>
           {(Object.keys(menus) as (keyof typeof menus)[]).map((key) => (

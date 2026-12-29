@@ -3,8 +3,11 @@ import type { MainMessage, WorkerMessage } from '../engine/protocol'
 import { exportLog } from '../platform/tauri'
 import { Metrics } from './metrics'
 import config from '../../src-tauri/tauri.conf.json'
+import { version } from '../../package.json'
 
 export const appName = config.productName
+export const appVersion = version
+export const appTitle = `${appName} ${appVersion}`
 export const emptyMetrics = () => new Metrics().snapshot(0)
 export type State = ReturnType<typeof emptyMetrics> & {
   mode: string

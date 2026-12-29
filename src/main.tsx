@@ -1,12 +1,12 @@
 import { createRoot } from 'react-dom/client'
-import { appName } from './application/diagnostics'
+import { appTitle } from './application/diagnostics'
 import i18n from './i18n'
 import { Studio } from './ui/Studio'
 import './ui/theme.css'
 import './ui/studio.css'
 
 function title() {
-  document.title = appName + ' · ' + i18n.t('studio:untitled')
+  document.title = appTitle + ' · ' + i18n.t('studio:untitled')
 }
 title()
 i18n.on('languageChanged', title)

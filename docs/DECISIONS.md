@@ -77,3 +77,7 @@ Após o pedido de disponibilização do instalador, a exceção para MPL-2.0, Un
 ## Linha com dois pontos iniciais · 0.2.8 · 29/12/2026
 
 A ferramenta Linha separa os pontos editáveis das leituras de pressão. Ao inserir um ponto, a largura é interpolada no local e as amostras passam para os dois trechos correspondentes. A borracha recorta o perfil junto com a curva. A leitura preserva todos os nós existentes de projetos antigos, pois não há como distinguir os criados à mão dos que vieram da pressão. A ferramenta Caneta Bézier mantém um ponto por toque.
+
+## Versão na barra de título · 29/12/2026
+
+A janela do Windows, o estúdio e o diagnóstico mostram o nome definido em `productName` e a versão de `package.json`. O Tauri lê esse mesmo arquivo ao compilar. A versão faz parte do título e não altera os nomes sugeridos para salvar desenhos.

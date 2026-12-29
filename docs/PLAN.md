@@ -7,6 +7,7 @@ Leia a especificação integral antes de iniciar cada tarefa. A solicitação po
 - Novas linhas guardam as variações de pressão separadas dos dois pontos editáveis. Puxar um trecho cria um ponto e Ctrl permite curvar. Os pontos já salvos permanecem intactos.
 - Passaram lint, tipos, 189 testes TypeScript e 12 Rust. No Playwright, 40 casos passaram na suíte e o caso restante passou na repetição após corrigir a expectativa de seleção ao desfazer. A Wacom física continua PENDENTE-MANUAL em [V2](MANUAL_TESTS.md).
 - Builds da interface e do Tauri concluídos. Executável 0.2.8 conferido por SHA-256 e atalho verificado. A versão pública permanece 0.2.7.
+- O título do Windows acompanha a versão do aplicativo. O teste de preferências no Playwright conferiu a versão no estúdio, na aba do navegador e no diagnóstico, incluindo a troca de idioma e a recarga.
 
 ## Espessura vetorial por pressão 0.2.7 · 29/12/2026
 

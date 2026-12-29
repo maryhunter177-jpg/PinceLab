@@ -1,4 +1,4 @@
-# Plano de entrega
+# PinceLab · Plano de entrega
 
 Leia a especificação integral antes de iniciar cada tarefa. As fases são sequenciais. Só abrir a próxima após comprovar o portão e registrar o resultado de `pnpm check`.
 

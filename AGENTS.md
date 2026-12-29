@@ -1,4 +1,6 @@
-# Nanquim
+# PinceLab
+
+O nome definido pelo usuário é PinceLab. O nome provisório da especificação original foi substituído. Use `productName` de `src-tauri/tauri.conf.json` para o nome de exibição.
 
 Ao iniciar cada tarefa, releia `docs/SPEC.md` e `docs/PLAN.md`. Respeite os portões sequenciais, registre decisões em `docs/DECISIONS.md` e faça commits por unidade lógica. Não declare testes sem evidência. Marque hardware indisponível como PENDENTE-MANUAL.
 

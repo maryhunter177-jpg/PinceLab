@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { chromium } from '@playwright/test'
+import { chromium, expect } from '@playwright/test'
 const assets = 'dist/assets/'
 const pick = (name, ext) => readdirSync(assets).find((f) => f.startsWith(name) && f.endsWith(ext))
 const read = (f) => readFileSync(assets + f, 'utf8')
@@ -35,6 +35,11 @@ try {
   page.on('pageerror', (error) => console.error(error))
   await page.goto(pathToFileURL(dest).href)
   await page.locator('[data-status="ready"]').waitFor()
+  const { productName } = JSON.parse(readFileSync('src-tauri/tauri.conf.json', 'utf8'))
+  await expect(page.locator('header b')).toHaveText(productName)
+  expect(await page.title()).toBe(
+    productName + ' · ' + (await page.locator('header h1').innerText()),
+  )
   await page.mouse.move(110, 230)
   await page.mouse.down()
   await page.mouse.move(420, 310, { steps: 24 })

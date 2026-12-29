@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Nanquim",
-  "identifier": "app.nanquim.desktop",
+  "productName": "PinceLab",
+  "identifier": "app.pincelab.desktop",
   "build": {
     "beforeDevCommand": "pnpm dev",
     "devUrl": "http://localhost:1420",
@@ -34,7 +34,7 @@
     "targets": ["nsis"],
     "category": "GraphicsAndDesign",
     "icon": ["icons/icon.ico", "icons/icon.png"],
-    "fileAssociations": [{ "ext": ["nanquim"], "role": "Editor" }],
+    "fileAssociations": [{ "ext": ["pincelab", "nanquim"], "role": "Editor" }],
     "windows": {
       "webviewInstallMode": { "type": "downloadBootstrapper", "silent": true },
       "nsis": {

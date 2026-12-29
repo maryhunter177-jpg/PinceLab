@@ -1,5 +1,7 @@
 # Decisões
 
+- Em 28/12/2026, o usuário confirmou **PinceLab** como nome do aplicativo. O nome de exibição vem de `productName`. Os pacotes usam `pincelab` e a identidade da versão local é `app.pincelab.desktop`. O instalador associa `.pincelab` e conserva `.nanquim` para compatibilidade. O identificador de esquema do log permanece estável. A cópia do briefing original é preservada.
+
 - Usar a raiz recebida como raiz do repositório, sem diretório intermediário. A instalação de ferramentas de desenvolvimento deve preservar a configuração global sempre que possível.
 - Manter a fase 0 como bancada de diagnóstico. As medições sintéticas e as observações em mesa real serão registradas separadamente.
 - Em 28/12/2026, a prioridade passou a ser o teste local no computador do usuário. Adiar envio e publicação até o produto estar pronto. O fluxo de CI permanece apenas como arquivo para acionamento futuro. A validação local fica registrada separadamente do portão remoto da especificação.

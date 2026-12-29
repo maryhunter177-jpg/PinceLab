@@ -1,4 +1,4 @@
-# Diagnóstico da caneta · 28/12/2026
+# PinceLab · Diagnóstico da caneta · 28/12/2026
 
 ## Resultado no Windows x64
 
@@ -6,8 +6,8 @@ O executável de teste abriu no WebView2 159.0.4402.78 e usou WebGL2 com RGBA16F
 
 | Ambiente e roteiro | Amostras contabilizadas | Lotes | Processamento p95 | Retorno p95 |
 | --- | ---: | ---: | ---: | ---: |
-| Executável local no WebView2 com caneta simulada | 121 de 121 | 121 | 0,3 ms | 1,8 ms |
-| Chromium headless com SwiftShader no último pnpm check | 122 de 122 | 51 | 33,0 ms | 300,4 ms |
+| Executável local no WebView2 com caneta simulada | 121 de 121 | 121 | 0,2 ms | 1,7 ms |
+| Chromium headless com SwiftShader no último pnpm check | 122 de 122 | 110 | 20,2 ms | 89,5 ms |
 
 O ensaio do WebView2 gerou um contato com 121 níveis de pressão até 100% e depois um movimento sem botão em posição distante. O último evento encerrou a operação sem produzir tinta. A captura foi inspecionada visualmente. Um teste anterior mostrou que esse evento poderia ligar o último ponto ao cursor em aproximação. A versão corrigida descarta essa ligação. O ensaio também confirmou que a validação Rust rejeitou uma lista JSON no lugar do objeto esperado.
 
@@ -24,6 +24,7 @@ O ensaio do Chromium enviou um início, 120 movimentos e uma soltura, em papel d
 
 - `pnpm check` retornou 0. ESLint, Prettier, dependency-cruiser, Clippy, rustfmt e TypeScript passaram. Vitest 23/23, Rust 3/3 e Playwright 5/5. A mensagem de encerramento do servidor Vite pelo Playwright aparece após os testes no Windows. O executor finalizou com sucesso.
 - `pnpm tauri build` retornou 0 e gerou um instalador NSIS x64 de 1,53 MiB. O tamanho atende ao limite P4 nesta versão de diagnóstico. Instalação, atualização, associação e remoção continuam pendentes.
-- SHA-256 do executável testado em `artifacts/Nanquim.exe` é `4DC24A505FB06DA4E857FAAA1B4D43744B51C4767FABC71D6259D9CDE0744E74`.
-- SHA-256 de `src-tauri/target/release/bundle/nsis/Nanquim_0.1.0_x64-setup.exe` é `8AF4628952549F72D203D9E1CE61A0E80B625ADAAF107E8569F98F779D28FCBD`.
+- O nome PinceLab foi verificado no cabeçalho e no título do documento na cópia offline e no WebView2. Os campos de produto e descrição nos dois binários do Windows também foram conferidos.
+- SHA-256 do executável testado em `artifacts/PinceLab.exe` é `054B91C6056C58047E79A1FFABA6D3942080F8E273DFC30E6949E8AD8FF7D8BA`.
+- SHA-256 de `src-tauri/target/release/bundle/nsis/PinceLab_0.1.0_x64-setup.exe` é `2746788BA993BFC9A6CEA26384C100E6EBB1EEBA819A2C59E7A42D0C81369154`.
 - A [revisão de licenças](LICENCAS.md) é separada do check funcional. Há 29 registros incompatíveis com a lista do projeto. Distribuição bloqueada.

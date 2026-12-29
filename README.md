@@ -1,10 +1,10 @@
-# Nanquim para Windows
+# PinceLab para Windows
 
 Versão local de teste da Fase 0. O programa serve para verificar a caneta e o traço. **O papel é temporário.** Fechar a janela descarta o desenho. O log é um arquivo de diagnóstico. Esta versão ainda não cria projetos nem exporta a arte.
 
 ## Como testar neste PC
 
-1. Abra `artifacts\Nanquim.exe` com dois cliques. O Windows precisa do WebView2. Se faltar, o instalador NSIS em `src-tauri\target\release\bundle\nsis` pode baixar o componente durante a instalação.
+1. Abra `artifacts\PinceLab.exe` com dois cliques. O Windows precisa do WebView2. Se faltar, o instalador NSIS em `src-tauri\target\release\bundle\nsis` pode baixar o componente durante a instalação.
 2. Ative **Windows Ink** nas configurações do driver da mesa e reabra o programa. Confirme que o indicador **WebGL2 ativo** está verde.
 3. Faça um traço leve e aumente a força aos poucos. Em **Leituras**, confira se aparece **Caneta**, se a pressão varia e se o traço engrossa. Com o mouse, a pressão de contato é sempre 100%.
 4. Incline a ponta, pressione os botões e experimente a ponta borracha, se disponível. Tire o foco com Alt+Tab no meio de um traço para testar o cancelamento.

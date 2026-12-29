@@ -11,7 +11,8 @@ const probe = createServer()
 await new Promise((res, rej) => probe.once('error', rej).listen(0, '127.0.0.1', res))
 const port = probe.address().port
 await new Promise((res) => probe.close(res))
-const exe = resolve(process.argv[2] ?? 'src-tauri/target/release/nanquim.exe')
+const { productName } = JSON.parse(readFileSync('src-tauri/tauri.conf.json', 'utf8'))
+const exe = resolve(process.argv[2] ?? `src-tauri/target/release/${productName}.exe`)
 if (!existsSync(exe)) throw Error('No executable at ' + exe)
 const app = spawn(exe, [], {
   windowsHide: true,
@@ -54,6 +55,10 @@ try {
     await expect(page.getByTestId('status')).toHaveAttribute('data-status', 'ready', {
       timeout: 30000,
     })
+    await expect(page.locator('header b')).toHaveText(productName)
+    expect(await page.title()).toBe(
+      productName + ' · ' + (await page.locator('header h1').innerText()),
+    )
     const result = await page.evaluate(async () => {
       try {
         await window.__TAURI_INTERNALS__.invoke('export_log', { payload: '[]' })
@@ -128,7 +133,7 @@ try {
     await delay(250)
     const report = {
       trace,
-      app: JSON.parse(readFileSync('src-tauri/tauri.conf.json', 'utf8')).productName,
+      app: await page.locator('header b').innerText(),
       engine: await page.getByTestId('status').getAttribute('title'),
       device: await page.getByTestId('device').textContent(),
       invalidExport: result,

@@ -2,6 +2,14 @@
 
 Leia a especificação integral antes de iniciar cada tarefa. A solicitação posterior de 28/12 pede integrar agora o estúdio, testar e substituir a versão local. A validação desta entrega usa os requisitos do pedido atualizado e não depende de publicação.
 
+## Edição direta de linhas 0.2.4 · 29/12/2026
+
+Na camada vetorial ativa, Linha e Editar nós inserem e movem pontos durante o mesmo gesto. Ctrl ao arrastar um canto cria alças de curva. O botão direito fora do traço e dos controles mantém os atalhos de navegação.
+
+- Os testes de geometria cobrem retas, curvas, pressão e fechamento. Os testes do editor conferem o histórico, o cancelamento, o bloqueio de camada e a edição de uma curva após salvar e reabrir o projeto.
+- `pnpm check` passou com 160 testes TypeScript, 12 Rust e 32 Playwright, incluindo a edição com zoom de 70% e rotação de 30°. Passaram também `npm run build`, `pnpm tauri build` e o teste da cópia HTML offline. O executável 0.2.4 foi atualizado com backup. O SHA-256 corresponde ao binário compilado e o atalho da Área de Trabalho aponta para `artifacts/PinceLab.exe`.
+- O teste com a caneta física permanece PENDENTE-MANUAL em [V1](MANUAL_TESTS.md).
+
 ## One by Wacom 0.2.3 · entregue localmente em 28/12/2026
 
 O botão vermelho perto da ponta aproxima e, com Ctrl, gira a vista 15° à esquerda. O botão azul mais distante afasta e, com Ctrl, gira 15° à direita. A janela ativa possui um leitor para o botão próximo da CTL-472 configurado como Panorâmica/Rolagem. O perfil da mesa foi preservado.

@@ -72,6 +72,10 @@ Execute I1 a I4 em ambientes de teste independentes de **Windows 10 x64** e **Wi
 - **B1 · PENDENTE-MANUAL.** Na mesa física, aproxime a ponta de uma marca fora do centro da folha. Sem encostar, pressione cada botão e mantenha-o por dois segundos. Espere um único passo de zoom por pressão. Repita com Ctrl e confira 15° em cada direção, com a marca sob a ponta e o histórico intacto. Desenhe, teste a borracha e repita com a vista espelhada.
 - **B2 · PENDENTE-MANUAL.** Confira os sinais em Ajuda > Diagnóstico da caneta. Teste a preferência Inverter botões após reiniciar. Em um perfil de teste da mesa, atribua F8 e F7 aos botões e confira as combinações com Ctrl. Repita com Windows Ink desligado quando o driver permitir.
 
+## Linhas vetoriais
+
+- **V1 · PENDENTE-MANUAL.** Com a One by Wacom, desenhe uma diagonal em Linha. Puxe o meio com a ponta e confira três pontos no mesmo traço. Segure Ctrl e mova o ponto central para criar uma curva. Ajuste uma alça e repita em outro trecho com o botão azul configurado para clique direito. Fora do traço, confira o zoom e a rotação com Ctrl. Confira o cancelamento por Esc, o histórico e a reabertura do projeto em uma cópia de teste.
+
 ## Importação pelo Windows
 
 - **R1 · PENDENTE-MANUAL.** Arraste uma imagem de teste do Explorador para o estúdio. Reduza a escala, ajuste a opacidade e importe com a camada de desenho marcada. Desenhe e oculte a referência. Apenas o traço novo deve permanecer visível. Repita colando uma imagem copiada de outro aplicativo.

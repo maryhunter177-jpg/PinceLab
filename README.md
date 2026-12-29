@@ -2,17 +2,23 @@
 
 O PinceLab é um estúdio de ilustração para Windows. Você pode combinar pintura, imagens de referência e curvas vetoriais na mesma camada ou separar os elementos em camadas.
 
-**[Baixar PinceLab 0.2.7 para Windows 10 e 11 (64 bits)](https://github.com/maryhunter177-jpg/PinceLab/releases/download/v0.2.7/PinceLab_0.2.7_x64-setup.exe)**
+**[Baixar PinceLab 0.2.12 para Windows 10 e 11 (64 bits)](https://github.com/maryhunter177-jpg/PinceLab/releases/download/v0.2.12/PinceLab_0.2.12_x64-setup.exe)**
 
 Abra o arquivo `.exe` em Downloads e siga as instruções do instalador. Você pode abrir o PinceLab pelo menu Iniciar. Não é necessário instalar Node.js nem compilar o projeto.
 
-Esta versão de teste ainda não tem assinatura digital. O Windows pode mostrar um aviso de editor desconhecido. Confira o SHA-256 e os [avisos de terceiros na página da versão](https://github.com/maryhunter177-jpg/PinceLab/releases/tag/v0.2.7).
+Esta versão de teste ainda não tem assinatura digital. O Windows pode mostrar um aviso de editor desconhecido. Confira o SHA-256 e os [avisos de terceiros na página da versão](https://github.com/maryhunter177-jpg/PinceLab/releases/tag/v0.2.12).
 
 ![PinceLab em tema escuro com um desenho a lápis, três camadas e o histórico de edição](docs/images/pincelab-estudio.png)
 
-## Estúdio de ilustração 0.2.7 · versão de teste
+## Estúdio de ilustração 0.2.12 · versão de teste
 
 O estúdio abre com uma folha branca de 1600 × 1200 px e requer WebView2 e WebGL2. Se você baixou o código-fonte, siga as instruções de [desenvolvimento](#desenvolvimento) para executar o aplicativo.
+
+### Novidades desde a 0.2.7
+
+- **Abrir desenhos** com Ctrl+O. O PinceLab recupera camadas raster simples de PSD RGB de 8 bits e abre a imagem combinada de arquivos KRA e ORA. Para SAI e SAI2, exporte uma cópia em PSD ou PNG no PaintTool SAI. Veja os [formatos e limites](docs/FILE_FORMAT.md).
+- **Renomear projetos e camadas**. Clique no nome do projeto na barra superior. Para editar o nome da camada ativa, pressione F2 ou clique no lápis ao lado dela. Enter confirma e Esc cancela.
+- **Modelar linhas**. Uma linha nova começa com dois pontos editáveis e guarda as variações de pressão. Puxe o traço para acrescentar um ponto ou segure Ctrl ao puxar para curvar.
 
 ### Desenhar sobre uma referência
 
@@ -21,7 +27,7 @@ O estúdio abre com uma folha branca de 1600 × 1200 px e requer WebView2 e WebG
 3. Confira o nome da camada na prévia e clique em **Importar**. A imagem entra na camada selecionada, inicialmente **Camada 1**. A opacidade escolhida na prévia afeta só a imagem importada. O pincel fica pronto para desenhar na mesma camada.
 4. Se quiser ocultar a referência depois, marque **Criar uma camada de desenho acima da imagem** antes de importar. O PinceLab cria uma camada vazia acima da que recebeu a imagem. Ao terminar, use o olho da camada de referência para ocultá-la e exporte o desenho.
 
-É possível importar PNG, JPG, WebP, GIF, BMP, ICO, SVG, AVIF, TIFF e outros [formatos de imagem](docs/FILE_FORMAT.md). A importação cria uma cópia em pixels e preserva o arquivo original. Para editar todas as camadas de um projeto, use **Arquivo > Abrir projeto**.
+É possível importar PNG, JPG, WebP, GIF, BMP, ICO, SVG, AVIF, TIFF e outros [formatos de imagem](docs/FILE_FORMAT.md). A importação cria uma cópia em pixels e preserva o arquivo original. Para editar todas as camadas de um projeto `.pincelab`, use **Arquivo > Abrir**.
 
 ### Modelar uma linha vetorial
 
@@ -108,6 +114,6 @@ node scripts/smoke-windows.mjs
 pnpm licenses:check
 ```
 
-O teste nativo abre uma instância temporária do aplicativo e a fecha após a verificação. Os arquivos de captura e diagnóstico ficam em `artifacts`. A [revisão de licenças](docs/LICENCAS.md) é separada dos testes funcionais e bloqueia a distribuição do instalador enquanto houver dependências incompatíveis.
+O teste nativo abre uma instância temporária do aplicativo e a fecha após a verificação. Os arquivos de captura e diagnóstico ficam em `artifacts`. A [revisão de licenças](docs/LICENCAS.md) é separada dos testes funcionais e registra os 29 itens fora da lista padrão mantidos na versão de teste 0.2.12.
 
 Consulte [o plano](docs/PLAN.md), [as decisões](docs/DECISIONS.md), [o relatório](docs/DIAGNOSTICO.md) e [o roteiro para mesas reais](docs/MANUAL_TESTS.md).

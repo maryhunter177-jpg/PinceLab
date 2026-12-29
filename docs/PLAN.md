@@ -2,6 +2,11 @@
 
 Leia a especificação integral antes de iniciar cada tarefa. A solicitação posterior de 28/12 pede integrar agora o estúdio, testar e substituir a versão local. A validação desta entrega usa os requisitos do pedido atualizado e não depende de publicação.
 
+## Publicação de teste · 0.2.12 · 29/12/2026
+
+- Código e [instalador Windows x64](https://github.com/maryhunter177-jpg/PinceLab/releases/tag/v0.2.12) publicados. A tag aponta para `77c28ea`. Os downloads do instalador, avisos, fontes MPL e somas foram conferidos byte a byte.
+- Verificação estrita de licenças com os mesmos [29 registros fora da lista](LICENCAS.md). Instalador sem assinatura. Instalação em outra máquina e teste com mesa física permanecem PENDENTE-MANUAL.
+
 ## Renomear camadas · 0.2.12 local · 29/12/2026
 
 - Clique no lápis da linha, dê duplo clique ou clique com o botão direito no nome. Para a camada ativa, use F2 ou **Camada > Renomear camada**. Enter ou um clique fora confirma. Esc cancela. Um campo vazio mantém o nome anterior.

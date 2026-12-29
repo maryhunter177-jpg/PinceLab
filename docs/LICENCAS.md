@@ -1,4 +1,12 @@
-# Revisão de dependências da versão local
+# Revisão de dependências
+
+## Versão de teste 0.2.12 · 29/12/2026
+
+O inventário foi gerado novamente e comparado com o da 0.2.7. Os 419 pacotes mantêm os mesmos nomes, versões, licenças e caminhos de dependência. O comando `pnpm licenses:check` continua retornando código 1 pelos mesmos 29 registros indiretos. A [versão de teste 0.2.12](https://github.com/maryhunter177-jpg/PinceLab/releases/tag/v0.2.12) mantém a exceção restrita a essas versões dos pacotes. A lista padrão permanece inalterada.
+
+O instalador do commit `77c28ea` tem SHA-256 `bd7cd4ff3c8f00f8d2c7d84be646b99e5078bc7e69bc1d26318cee558ea62b2a`. Foram regenerados os [avisos de terceiros](https://github.com/maryhunter177-jpg/PinceLab/releases/download/v0.2.12/THIRD-PARTY-NOTICES.txt) e verificadas as [cinco fontes MPL](https://github.com/maryhunter177-jpg/PinceLab/releases/download/v0.2.12/PinceLab-0.2.12-MPL-sources.zip) contra o `Cargo.lock`. Os quatro arquivos baixados do GitHub conferem com os locais.
+
+## Versão de teste 0.2.7
 
 Em 29/12/2026, após a revisão do inventário, a versão de teste [0.2.7 para Windows x64](https://github.com/maryhunter177-jpg/PinceLab/releases/tag/v0.2.7) foi liberada com uma exceção específica para os 29 registros abaixo. A lista padrão do projeto continua estrita para as próximas versões.
 

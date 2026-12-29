@@ -2,6 +2,14 @@
 
 Leia a especificação integral antes de iniciar cada tarefa. A solicitação posterior de 28/12 pede integrar agora o estúdio, testar e substituir a versão local. A validação desta entrega usa os requisitos do pedido atualizado e não depende de publicação.
 
+## Contornos e visibilidade 0.2.6 · 29/12/2026
+
+O teste a 70% de zoom mediu RGB (20, 140, 216) no centro da linha preta antes da correção. Depois, mediu preto (0, 0, 0) nos dois traços, inclusive com a seleção ativa. O teste também verifica o navegador, a troca de ferramenta, a criação e o desfazer de uma camada vazia e o olho da Camada 1. Outro caso confirma a cor primária após usar uma forma sem contorno.
+
+- Passaram `pnpm check` com 182 testes TypeScript, 12 Rust e 39 Playwright, `npm run build` e o teste da cópia HTML offline. Conferi o indicador da camada em português, inglês e espanhol e a exibição de linhas e elipse nos dois temas.
+- `pnpm tauri build` gerou o executável e o instalador NSIS x64. O atalho da Área de Trabalho aponta para `artifacts/PinceLab.exe` 0.2.6, com o mesmo SHA-256 da compilação. A versão anterior foi preservada em backup.
+- A caneta física permanece PENDENTE-MANUAL em [C3](MANUAL_TESTS.md).
+
 ## Camadas e borracha 0.2.5 · 29/12/2026
 
 Desenho, importação e borracha usam a camada selecionada. A referência entra na Camada 1 de um projeto novo. Somente uma escolha explícita cria uma camada de desenho por cima. A lista permite reordenar camadas e pastas pelo nome.

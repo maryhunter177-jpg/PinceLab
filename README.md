@@ -4,7 +4,7 @@ O PinceLab é um estúdio de ilustração para Windows. Você pode combinar pint
 
 ![PinceLab em tema escuro com um desenho a lápis, três camadas e o histórico de edição](docs/images/pincelab-estudio.png)
 
-## Estúdio de ilustração 0.2.5 · teste local
+## Estúdio de ilustração 0.2.6 · teste local
 
 O estúdio abre com uma folha branca de 1600 × 1200 px e requer WebView2 e WebGL2. Se você baixou o código-fonte, siga as instruções de [desenvolvimento](#desenvolvimento) para executar o aplicativo.
 
@@ -18,6 +18,8 @@ O estúdio abre com uma folha branca de 1600 × 1200 px e requer WebView2 e WebG
 É possível importar PNG, JPG, WebP, GIF, BMP, ICO, SVG, AVIF, TIFF e outros [formatos de imagem](docs/FILE_FORMAT.md). A importação cria uma cópia em pixels e preserva o arquivo original. Para editar todas as camadas de um projeto, use **Arquivo > Abrir projeto**.
 
 ### Modelar uma linha vetorial
+
+Quando você desenha uma linha na **Camada 1**, o painel mostra **Pixels + vetor** abaixo do nome. O olho da camada controla os dois tipos de conteúdo juntos. O contorno mantém a cor escolhida durante a edição. Os pontos e as alças aparecem em azul.
 
 1. Selecione a camada que contém a linha e use **Linha** ou **Editar nós** (A). Clique no meio do traço para inserir um ponto. Para posicioná-lo no mesmo gesto, arraste com a ponta da caneta ou com o botão esquerdo ou direito do mouse.
 2. Arraste o ponto para formar uma quina. Para deixá-la curva, segure **Ctrl** antes de começar a arrastar o ponto ou o traço. Puxe as alças azuis para ajustar cada lado. Você pode repetir em outros trechos do mesmo objeto.

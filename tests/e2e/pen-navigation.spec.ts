@@ -126,17 +126,17 @@ for (const device of ['pen', 'mouse'] as const) {
   test(`${device}: cada botão navega uma vez, Ctrl gira e a ponta ainda desenha`, async ({
     page,
   }) => {
-    for (const [plus, minus] of [
+    for (const [near, far] of [
       [1, 2],
       [4, 3],
     ] as const) {
-      await physical(page, device, plus)
+      await physical(page, device, near)
       await expectView(page, 1.25, 0)
-      await physical(page, device, minus, true)
-      await expectView(page, 1.25, -15)
-      await physical(page, device, plus, true)
+      await physical(page, device, far, true)
+      await expectView(page, 1.25, 15)
+      await physical(page, device, near, true)
       await expectView(page, 1.25, 0)
-      await physical(page, device, minus)
+      await physical(page, device, far)
       await expectView(page, 1, 0)
     }
     await pickCenter(page, '#ffffff')
@@ -154,7 +154,7 @@ async function keyboardAndWheel(page: Page) {
   await page.keyboard.press('F8')
   await expectView(page, 1.25, 0)
   await page.keyboard.press('Control+F8')
-  await expectView(page, 1.25, 15)
+  await expectView(page, 1.25, -15)
   await page.keyboard.press('Control+F7')
   await expectView(page, 1.25, 0)
   await page.keyboard.press('F7')
@@ -163,7 +163,7 @@ async function keyboardAndWheel(page: Page) {
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
   await withCtrl(page, async () => {
     await page.mouse.wheel(0, -120)
-    await expectView(page, 1, 15)
+    await expectView(page, 1, -15)
     await page.mouse.wheel(0, 120)
     await expectView(page, 1, 0)
   })
@@ -172,6 +172,106 @@ async function keyboardAndWheel(page: Page) {
 
 test('F7, F8 e Ctrl com a roda alteram apenas a vista', async ({ page }) => {
   await keyboardAndWheel(page)
+})
+
+test('a entrada nativa perto da ponta não duplica o clique do meio do driver', async ({ page }) => {
+  await page.addInitScript(() => {
+    type PenEvent = { event: string; id: number; payload: [boolean, boolean, number, number] }
+    const handlers = new Map<number, (event: PenEvent) => void>()
+    const listeners = new Set<number>()
+    let serial = 0
+    Object.assign(window, {
+      isTauri: true,
+      __TAURI_INTERNALS__: {
+        metadata: { currentWindow: { label: 'main' }, currentWebview: { label: 'main' } },
+        transformCallback(callback: (event: PenEvent) => void) {
+          handlers.set(++serial, callback)
+          return serial
+        },
+        async invoke(cmd: string, args: { event?: string; handler?: number } = {}) {
+          if (cmd === 'plugin:event|listen' && args.handler !== undefined) {
+            if (args.event === 'pen-near') listeners.add(args.handler)
+            return args.handler
+          }
+        },
+      },
+      __TAURI_EVENT_PLUGIN_INTERNALS__: {
+        unregisterListener(_name: string, id: number) {
+          listeners.delete(id)
+          handlers.delete(id)
+        },
+      },
+    })
+    window.addEventListener('test-pen-near', (event) => {
+      const payload = (event as CustomEvent<PenEvent['payload']>).detail
+      for (const id of listeners) handlers.get(id)?.({ event: 'pen-near', id, payload })
+    })
+  })
+  await page.reload()
+  await ready(page)
+  const press = async (ctrl: boolean, duplicate: boolean) => {
+    await page.getByTestId('stage').evaluate(
+      (stage, { ctrl, duplicate }) => {
+        const box = stage.getBoundingClientRect()
+        const clientX = box.left + box.width / 2
+        const clientY = box.top + box.height / 2
+        function native(down: boolean) {
+          window.dispatchEvent(
+            new CustomEvent('test-pen-near', {
+              detail: [down, ctrl, clientX / window.innerWidth, clientY / window.innerHeight],
+            }),
+          )
+        }
+        native(true)
+        // Pan/Scroll may synthesize a wheel report as the hovering nib moves.
+        stage.dispatchEvent(
+          new WheelEvent('wheel', {
+            bubbles: true,
+            cancelable: true,
+            ctrlKey: ctrl,
+            clientX,
+            clientY,
+            deltaY: 120,
+          }),
+        )
+        if (duplicate) {
+          // Some drivers deliver both native input and a compatibility mouse
+          // click for one physical press. Keep the two sources in the same task.
+          for (const type of ['pointerdown', 'pointerup']) {
+            stage.dispatchEvent(
+              new PointerEvent(type, {
+                pointerType: 'mouse',
+                pointerId: 1,
+                isPrimary: true,
+                bubbles: true,
+                cancelable: true,
+                clientX,
+                clientY,
+                button: 1,
+                buttons: type === 'pointerdown' ? 4 : 0,
+                ctrlKey: ctrl,
+              }),
+            )
+          }
+        }
+        native(false)
+      },
+      { ctrl, duplicate },
+    )
+  }
+  await press(false, false)
+  await expectView(page, 1.25, 0)
+  await press(true, false)
+  await expectView(page, 1.25, -15)
+  await press(false, true)
+  await expectView(page, 1.5625, -15)
+  await press(true, true)
+  await expectView(page, 1.5625, -30)
+  await physical(page, 'pen', 2, true)
+  await expectView(page, 1.5625, -15)
+  await physical(page, 'pen', 2)
+  await expectView(page, 1.25, -15)
+  await navigationOnly(page)
 })
 
 test('o zoom e a rotação mantêm o ponto sob a ponta, inclusive na vista espelhada', async ({
@@ -189,7 +289,7 @@ test('o zoom e a rotação mantêm o ponto sob a ponta, inclusive na vista espel
   await withCtrl(page, async () => {
     for (let i = 0; i < 4; i++) await page.mouse.click(x, y, { button: 'middle' })
   })
-  await expect(page.locator('.quick input[max="180"]')).toHaveValue('60')
+  await expect(page.locator('.quick input[max="180"]')).toHaveValue('-60')
   await expect(page.locator('.quick input[max="3200"]')).toHaveValue('125')
   await page.getByRole('button', { name: '#FFFFFF', exact: true }).click()
   await page.keyboard.down('Alt')
@@ -223,7 +323,7 @@ test('a inversão persiste após recarregar e afeta somente os botões físicos'
     await physical(page, device, 2)
     await expectView(page, 1, 0)
     await physical(page, device, 4, true)
-    await expectView(page, 1, -15)
+    await expectView(page, 1, 15)
     await physical(page, device, 3, true)
     await expectView(page, 1, 0)
   }

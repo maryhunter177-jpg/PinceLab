@@ -1,4 +1,5 @@
 import { createInputSource, packSamples, type Sample } from '../engine/input'
+import { onNearSwitch } from '../platform/pen'
 import type { Request, Reply, Command } from '../core/actions'
 import type { Settings, Point } from '../core/model'
 export { paintTools, vectorTools } from '../core/model'
@@ -97,6 +98,19 @@ export function session(
     drag = undefined
   }
   let hover: { x: number; y: number } | undefined
+  let nearHeld = false
+  let nativeTime = -Infinity
+  let fallbackTime = -Infinity
+  let nearTimeout = 0
+  function releaseNear() {
+    nearHeld = false
+    window.clearTimeout(nearTimeout)
+  }
+  function resetSwitch() {
+    releaseNear()
+    nativeTime = fallbackTime = -Infinity
+    forgetPosition()
+  }
   function forgetPosition() {
     hover = undefined
   }
@@ -106,10 +120,41 @@ export function session(
     const y = at ? at.y - stage.clientHeight / 2 : 0
     setView(
       ctrl
-        ? rotateView(live.view, direction * 15, x, y)
+        ? rotateView(live.view, -direction * 15, x, y)
         : zoom(live.view, direction > 0 ? 1.25 : 0.8, x, y),
     )
   }
+  // Only compare different sources. Distinct presses from the same device
+  // must work immediately, including two fast taps of the same button.
+  function shortcut(direction: number, ctrl: boolean, at = hover) {
+    if (direction > 0) {
+      const now = performance.now()
+      if (nearHeld || now - nativeTime < 85) return
+      fallbackTime = now
+    }
+    navigate(direction, ctrl, at)
+  }
+  const stopNear = onNearSwitch((down, ctrl, nx, ny) => {
+    if (!down) {
+      releaseNear()
+      return
+    }
+    if (live.blocked || nearHeld || !document.hasFocus()) return
+    const clientX = nx * window.innerWidth
+    const clientY = ny * window.innerHeight
+    if (!stage.contains(document.elementFromPoint(clientX, clientY))) return
+    nearHeld = true
+    // Release even if the device is disconnected with its switch held.
+    nearTimeout = window.setTimeout(releaseNear, 5000)
+    const now = performance.now()
+    if (now - fallbackTime < 85) {
+      fallbackTime = -Infinity
+      return
+    }
+    nativeTime = now
+    const box = stage.getBoundingClientRect()
+    navigate(1, ctrl, { x: clientX - box.left, y: clientY - box.top })
+  })
   const input = createInputSource(
     stage,
     (phase, points) => {
@@ -123,6 +168,7 @@ export function session(
         cancel()
         return
       }
+      if (phase === 'start' && nearHeld) return
       if (phase === 'start' && end) {
         if (live.pan) drag = { x: end.x, y: end.y, view: live.view }
         else {
@@ -172,7 +218,7 @@ export function session(
       if (phase === 'end') gesture = undefined
     },
     (direction, ctrl, x, y) => {
-      navigate(live.invertPen ? -direction : direction, ctrl, { x, y })
+      shortcut(live.invertPen ? -direction : direction, ctrl, { x, y })
     },
   )
   const clock = window.setInterval(() => {
@@ -185,7 +231,7 @@ export function session(
   let lastDirection = 0
   function wheel(e: WheelEvent) {
     e.preventDefault()
-    if (live.blocked || gesture || drag || !e.deltaY) return
+    if (live.blocked || gesture || drag || nearHeld || !e.deltaY) return
     const box = stage.getBoundingClientRect()
     if (e.ctrlKey) {
       const direction = -Math.sign(e.deltaY)
@@ -213,10 +259,10 @@ export function session(
   }
   stage.addEventListener('wheel', wheel, { passive: false })
   stage.addEventListener('pointerleave', forgetPosition)
-  window.addEventListener('blur', forgetPosition)
+  window.addEventListener('blur', resetSwitch)
   return {
     cancel,
-    navigate,
+    navigate: shortcut,
     execute(command: Command) {
       if (command.op !== 'saved' && gesture) {
         if (command.op === 'undo' || command.op === 'cancel') {
@@ -232,7 +278,9 @@ export function session(
       window.clearInterval(clock)
       stage.removeEventListener('wheel', wheel)
       stage.removeEventListener('pointerleave', forgetPosition)
-      window.removeEventListener('blur', forgetPosition)
+      window.removeEventListener('blur', resetSwitch)
+      stopNear()
+      releaseNear()
       input.dispose()
       worker.terminate()
     },

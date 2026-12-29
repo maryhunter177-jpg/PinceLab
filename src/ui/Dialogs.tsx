@@ -221,41 +221,53 @@ export function Dialog({
               )
             })}
           {mode === 'shortcuts' && (
-            <section className="penButtons">
-              <div>
-                <strong>{t('penButtons')}</strong>
-                <label className="check">
-                  <input
-                    data-testid="invert-pen"
-                    type="checkbox"
-                    checked={invertPen}
-                    onChange={(e) => onInvertPen(e.target.checked)}
-                  />
-                  {t('invertPen')}
-                </label>
-              </div>
-              <table>
+            <section className="penButtons" aria-labelledby="pen-buttons-title">
+              <strong id="pen-buttons-title">{t('penButtons')}</strong>
+              <table aria-labelledby="pen-buttons-title">
                 <thead>
                   <tr>
-                    <th>{t('penClick')}</th>
-                    <th>{t('zoom')}</th>
-                    <th>{t('penCtrl')}</th>
+                    <th scope="col">{t('penPosition')}</th>
+                    <th scope="col">{t('penPress')}</th>
+                    <th scope="col">{t('penCtrl')}</th>
+                    <th scope="col">{t('penClick')}</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {(['penMiddle', 'penRight'] as const).map((key, index) => {
-                    const up = (index === 0) !== invertPen
-                    return (
-                      <tr key={key}>
-                        <td>{t(key)}</td>
-                        <td>{t(up ? 'zoomIn' : 'zoomOut')}</td>
-                        <td>{t(up ? 'viewRight' : 'viewLeft')}</td>
-                      </tr>
-                    )
-                  })}
+                  <tr>
+                    <th scope="row">
+                      <span className="penRed">{t('penRed')}</span>
+                    </th>
+                    <td>
+                      {t('zoom') + ' +'} <kbd>{'F8'}</kbd>
+                    </td>
+                    <td>{t('viewLeft')}</td>
+                    <td>{t(invertPen ? 'penRight' : 'penMiddle')}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">
+                      <span className="penBlue">{t('penBlue')}</span>
+                    </th>
+                    <td>
+                      {t('zoom') + ' −'} <kbd>{'F7'}</kbd>
+                    </td>
+                    <td>{t('viewRight')}</td>
+                    <td>{t(invertPen ? 'penMiddle' : 'penRight')}</td>
+                  </tr>
                 </tbody>
               </table>
+              <p>{t('penNative')}</p>
               <p>{t('penDriver')}</p>
+              <label className="check">
+                <input
+                  data-testid="invert-pen"
+                  type="checkbox"
+                  checked={invertPen}
+                  aria-describedby="pen-inversion-hint"
+                  onChange={(e) => onInvertPen(e.target.checked)}
+                />
+                {t('invertPen')}
+              </label>
+              <p id="pen-inversion-hint">{t('penInversionHint')}</p>
             </section>
           )}
           {mode === 'shortcuts' && (

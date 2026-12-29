@@ -31,6 +31,7 @@ import { placeImage } from '../raster/place'
 import { compose } from '../compositor'
 import { Stroke, fillPixels, floodMask, shapeMask } from '../raster'
 import { makeShape, hitShape, svg } from '../vector'
+import { dragNode, nodeTarget } from '../vector/nodeDrag'
 import { decodeProject, encodeImage, encodeProject } from '../files'
 
 type Send = (data: Reply, transfer?: Transferable[]) => void
@@ -50,16 +51,6 @@ const style = (s: Settings): Style => ({
   width: s.weight,
 })
 const translated = (p: Point, x: number, y: number) => ({ ...p, x: p.x + x, y: p.y + y })
-function moveNode(n: PathNode, p: Point): PathNode {
-  const dx = p.x - n.x,
-    dy = p.y - n.y
-  return {
-    ...n,
-    ...point(p),
-    in: n.in && translated(n.in, dx, dy),
-    out: n.out && translated(n.out, dx, dy),
-  }
-}
 function changedShape(layer: Layer, s: Shape) {
   const shapes = layer.shapes!
   return {
@@ -301,6 +292,21 @@ export class Editor {
         },
       }
     }
+    const radius = 9 / s.scale
+    const current = this.activeShape
+    const shapes = get(base).shapes
+    const targetNode =
+      shapes &&
+      (tool === 'line' ||
+        tool === 'nodes' ||
+        s.secondaryAt ||
+        (s.ctrl && vectorTools.some((t) => t === tool)))
+        ? nodeTarget(shapes, current, p, radius)
+        : undefined
+    if (s.secondaryAt && !targetNode) {
+      this.send({ v: 1, type: 'navigate', ctrl: !!s.ctrl, at: s.secondaryAt })
+      return
+    }
     editable(base)
     if (tool !== 'bezier') this.building = false
     if (tool === 'move') {
@@ -379,31 +385,18 @@ export class Editor {
         },
       }
     }
-    const shapes = layer.shapes!
-    const radius = 9 / s.scale
-    const current = this.activeShape
     let shape: Shape
     let drag: (q: Point) => Shape
     let building = false
-    if (tool === 'nodes') {
-      const chosen = current ?? hitShape(shapes, p, radius)
-      let index = -1,
-        part: 'in' | 'out' | 'node' = 'node',
-        nearest = radius
-      if (chosen)
-        for (const [i, n] of chosen.nodes.entries()) {
-          for (const key of ['node', 'in', 'out'] as const) {
-            const candidate = key === 'node' ? n : n[key]
-            if (!candidate) continue
-            const distance = gap(p, candidate)
-            if (distance < nearest) {
-              index = i
-              part = key
-              nearest = distance
-            }
-          }
-        }
-      const hit = index >= 0 ? chosen : hitShape(shapes, p, radius)
+    const operation = targetNode ? 'nodes' : tool
+    const initialChange = operation === 'bezier' || !!targetNode?.inserted
+    if (targetNode) {
+      shape = targetNode.shape
+      this.selected = shape.id
+      if (!targetNode.inserted) this.overlay(shape)
+      drag = (q) => dragNode(targetNode, p, q, !!s.ctrl)
+    } else if (tool === 'nodes') {
+      const hit = hitShape(layer.shapes!, p, radius)
       if (!hit) {
         this.selected = null
         this.overlay()
@@ -412,18 +405,7 @@ export class Editor {
       shape = hit
       this.selected = shape.id
       this.overlay(shape)
-      drag = (q) => {
-        if (index < 0) return mapShape(hit, affine(p, q, 1, 1, 0))
-        const node = hit.nodes[index]
-        const anchor = part === 'node' ? node : node[part]!
-        const target = translated(anchor, q.x - p.x, q.y - p.y)
-        return {
-          ...hit,
-          nodes: hit.nodes.map((n, i) =>
-            i !== index ? n : part === 'node' ? moveNode(n, target) : { ...n, [part]: target },
-          ),
-        }
-      }
+      drag = (q) => mapShape(hit, affine(p, q, 1, 1, 0))
     } else if (tool === 'bezier') {
       const old = this.building && current ? current : null
       const close = !!old && old.nodes.length > 2 && gap(old.nodes[0], p) < radius
@@ -459,17 +441,18 @@ export class Editor {
         return { ...makeShape(tool, p, q, style(s)), id }
       }
     } else return
-    let changed = tool === 'bezier'
+    let changed = initialChange
     const preview = () => {
       this.show(update(base, changedShape(layer, shape)))
       this.overlay(shape)
     }
-    if (tool !== 'nodes') preview()
+    if (operation !== 'nodes' || initialChange) preview()
     return {
       move: (q) => {
-        changed = tool === 'bezier' || gap(p, q) > 0.01
+        const moved = gap(p, q) > (targetNode ? 1 / s.scale : 0.01)
+        changed = initialChange || moved
         if (changed) {
-          shape = drag(q)
+          shape = targetNode && !moved ? targetNode.shape : drag(q)
           preview()
         } else if (this.preview) {
           this.preview = null
@@ -481,7 +464,7 @@ export class Editor {
         this.building = building
         if (changed && this.preview) {
           this.selected = shape.id
-          this.commit(this.preview, tool)
+          this.commit(this.preview, operation)
         } else {
           this.preview = null
           this.invalidate(false)
@@ -588,12 +571,18 @@ export class Editor {
       }
       case 'undo':
       case 'redo':
-      case 'jump':
+      case 'jump': {
+        const selected = this.selected
         this.history.go(c.op === 'jump' ? c.index : this.history.index + (c.op === 'redo' ? 1 : -1))
         this.selection = null
         this.resetTools()
+        if (selected && get(this.current).shapes?.some((shape) => shape.id === selected)) {
+          this.selected = selected
+          this.overlay(this.activeShape)
+        }
         this.invalidate(true)
         break
+      }
       case 'deselect':
         this.selection = null
         this.resetTools()

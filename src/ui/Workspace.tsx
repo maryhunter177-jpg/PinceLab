@@ -40,6 +40,7 @@ export function Workspace({
   const a = points[0],
     b = points[1]
   const r = 3.9 / v.scale
+  const canEdit = !pan && !alt && (s.tool === 'line' || s.tool === 'nodes')
   const transform =
     'translate(-50%,-50%) translate(' +
     v.x +
@@ -107,6 +108,7 @@ export function Workspace({
         )}
         <svg
           data-testid="overlay"
+          className={canEdit ? 'editablePath' : undefined}
           viewBox={'0 0 ' + d.width + ' ' + d.height}
           fill="none"
           stroke="#0987d6"
@@ -115,6 +117,14 @@ export function Workspace({
           {shape && isVector(s.tool) && (
             <>
               <path d={shapePath(shape)} />
+              {canEdit && (
+                <path
+                  className="insertPoint"
+                  d={shapePath(shape)}
+                  stroke="transparent"
+                  strokeWidth={18 / v.scale + (shape.stroke ? shape.width : 0)}
+                />
+              )}
               {shape.nodes.map((n, i) => (
                 <g key={i}>
                   {[n.in, n.out].map(

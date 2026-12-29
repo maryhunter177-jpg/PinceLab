@@ -248,6 +248,7 @@ function Properties({ settings: s, set, brush, doc, act, send }: Options) {
     move: 'moveHint',
     picker: 'pickHint',
     bezier: 'penHint',
+    line: 'lineHint',
     nodes: 'nodeHint',
   }
   return (

@@ -2,6 +2,7 @@ import { createInputSource, packSamples, type Sample } from '../engine/input'
 import { onNearSwitch } from '../platform/pen'
 import type { Request, Reply, Command } from '../core/actions'
 import type { Settings, Point } from '../core/model'
+import { vectorTools } from '../core/model'
 export { paintTools, vectorTools } from '../core/model'
 export type {
   Settings,
@@ -75,7 +76,13 @@ export function session(
     worker.postMessage(message, transfer)
   }
   worker.onmessage = (e: MessageEvent<Reply>) => {
-    if (e.data.v === 1) receive(e.data)
+    const reply = e.data
+    if (reply.v !== 1) return
+    if (reply.type === 'navigate') {
+      // A secondary press missed the vector paths. Keep its original screen pivot.
+      if (!gesture || gesture.secondaryAt)
+        navigate(live.invertPen ? 1 : -1, reply.ctrl, reply.at, true)
+    } else receive(reply)
   }
   worker.onerror = () => receive({ type: 'error', v: 1, code: 'gpu' })
   const surface = canvas.transferControlToOffscreen()
@@ -114,8 +121,8 @@ export function session(
   function forgetPosition() {
     hover = undefined
   }
-  function navigate(direction: number, ctrl: boolean, at = hover) {
-    if (live.blocked || gesture || drag) return
+  function navigate(direction: number, ctrl: boolean, at = hover, missedPath = false) {
+    if (live.blocked || (gesture && !missedPath) || drag) return
     const x = at ? at.x - stage.clientWidth / 2 : 0
     const y = at ? at.y - stage.clientHeight / 2 : 0
     setView(
@@ -178,6 +185,8 @@ export function session(
             ...options,
             brush: end.eraser && live.eraser ? live.eraser : options.brush,
             straight: live.shift,
+            ctrl: end.ctrlKey,
+            secondaryAt: end.buttons & 2 ? { x: end.x, y: end.y } : undefined,
             tool: live.alt ? 'picker' : end.eraser ? 'eraser' : options.tool,
           }
         }
@@ -211,7 +220,8 @@ export function session(
         phase === 'start' &&
         last &&
         (last.x < 0 || last.y < 0 || last.x >= live.width || last.y >= live.height) &&
-        gesture?.tool !== 'nodes'
+        gesture?.tool !== 'nodes' &&
+        !gesture?.secondaryAt
       )
         gesture = undefined
       if (phase !== 'hover' && gesture) send(phase, projected)
@@ -220,6 +230,12 @@ export function session(
     (direction, ctrl, x, y) => {
       shortcut(live.invertPen ? -direction : direction, ctrl, { x, y })
     },
+    () =>
+      !live.blocked &&
+      !live.pan &&
+      !live.alt &&
+      !nearHeld &&
+      vectorTools.some((tool) => live.settings.tool === tool),
   )
   const clock = window.setInterval(() => {
     if (last) {

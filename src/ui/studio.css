@@ -584,6 +584,17 @@ body,
   .paper svg {
     overflow: visible;
   }
+  .editablePath .insertPoint {
+    pointer-events: stroke;
+    cursor: copy;
+  }
+  .editablePath circle {
+    pointer-events: all;
+    cursor: grab;
+  }
+  .editablePath circle:hover {
+    fill: #54dcca;
+  }
   .white {
     background: #fff;
   }

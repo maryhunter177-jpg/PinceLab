@@ -82,6 +82,7 @@ export type Request =
   | { v: 1; type: 'init'; canvas: OffscreenCanvas; name: string }
   | { v: 1; type: 'command'; command: Command }
 export type Reply = { v: 1 } & (
+  | { type: 'navigate'; ctrl: boolean; at: { x: number; y: number } }
   | { type: 'state'; state: StudioState }
   | { type: 'mini'; pixels: Uint8ClampedArray; w: number; h: number }
   | { type: 'overlay'; shape: Shape | null; points: Point[] }

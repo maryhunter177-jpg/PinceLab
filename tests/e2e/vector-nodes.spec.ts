@@ -1,0 +1,203 @@
+import { readFile } from 'node:fs/promises'
+import { expect, test, type Page } from '@playwright/test'
+
+test.use({ headless: true, viewport: { width: 1440, height: 960 } })
+
+type Point = { x: number; y: number }
+type Input = 'left' | 'right' | 'pen'
+
+async function drag(page: Page, from: Point, to: Point, input: Input, ctrl = false) {
+  if (ctrl) await page.keyboard.down('Control')
+  try {
+    if (input !== 'pen') {
+      await page.mouse.move(from.x, from.y)
+      await page.mouse.down({ button: input })
+      await page.mouse.move(to.x, to.y, { steps: 6 })
+      await page.mouse.up({ button: input })
+      return
+    }
+    await page.getByTestId('stage').evaluate(
+      (stage, { from, to, ctrl }) => {
+        const move =
+          'onpointerrawupdate' in window || 'onpointerrawupdate' in stage
+            ? 'pointerrawupdate'
+            : 'pointermove'
+        function send(type: string, point: Point) {
+          stage.dispatchEvent(
+            new PointerEvent(type, {
+              pointerId: 57,
+              pointerType: 'pen',
+              isPrimary: true,
+              clientX: point.x,
+              clientY: point.y,
+              ctrlKey: ctrl,
+              button: type === move ? -1 : 0,
+              buttons: type === 'pointerup' ? 0 : 1,
+              pressure: type === 'pointerup' ? 0 : 0.65,
+              bubbles: true,
+              cancelable: true,
+            }),
+          )
+        }
+        send('pointerdown', from)
+        send(move, { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 })
+        send(move, to)
+        send('pointerup', to)
+      },
+      { from, to, ctrl },
+    )
+  } finally {
+    if (ctrl) await page.keyboard.up('Control')
+  }
+}
+
+async function expectView(page: Page, zoom: number, angle = 0) {
+  await expect
+    .poll(() =>
+      page.getByTestId('paper').evaluate((paper) => {
+        const m = new DOMMatrixReadOnly(getComputedStyle(paper.parentElement!).transform)
+        return [
+          Math.round(Math.hypot(m.a, m.b) * 100),
+          Math.round((Math.atan2(m.b, m.a) * 180) / Math.PI),
+        ]
+      }),
+    )
+    .toEqual([zoom, angle])
+}
+
+async function expectNodes(page: Page, points: Point[]) {
+  // Only direct circles are anchors. Nested groups contain Bézier handles.
+  const nodes = page.getByTestId('overlay').locator(':scope > g > circle')
+  await expect(nodes).toHaveCount(points.length)
+  await expect
+    .poll(() =>
+      nodes.evaluateAll(
+        (circles, targets) =>
+          Math.max(
+            ...circles.map((circle, i) => {
+              const box = circle.getBoundingClientRect()
+              return Math.hypot(
+                box.x + box.width / 2 - targets[i].x,
+                box.y + box.height / 2 - targets[i].y,
+              )
+            }),
+          ),
+        points,
+      ),
+    )
+    .toBeLessThan(2)
+}
+
+async function makeLine(page: Page, zoom: number) {
+  await page.goto('/')
+  await expect(page.getByTestId('studio-status')).toHaveAttribute('data-status', 'ready', {
+    timeout: 20_000,
+  })
+  await expect(page.getByTestId('history-entry')).toHaveCount(1)
+  const field = page.locator('.quick .numberField input[max="3200"]')
+  await field.fill(String(zoom))
+  await field.press('Enter')
+  await expectView(page, zoom)
+  await page.getByTestId('tool-line').click()
+  const box = (await page.getByTestId('paper').boundingBox())!
+  const at = (x: number, y: number) => ({
+    x: Math.round(box.x + (x * zoom) / 100),
+    y: Math.round(box.y + (y * zoom) / 100),
+  })
+  const start = at(580, 470)
+  const end = at(1020, 730)
+  await drag(page, start, end, 'left')
+  await expectNodes(page, [start, end])
+  await expect(page.getByTestId('history-entry')).toHaveCount(2)
+  return { start, end, at }
+}
+
+for (const [input, ctrl, zoom] of [
+  ['left', false, 50],
+  ['right', false, 100],
+  ['right', true, 50],
+  ['pen', false, 100],
+  ['pen', true, 50],
+] as const) {
+  test(`Linha com ${ctrl ? 'Ctrl + ' : ''}${input} a ${zoom}% insere e move o mesmo nó`, async ({
+    page,
+  }) => {
+    const { start, end, at } = await makeLine(page, zoom)
+    const first = at(720, 700)
+    const second = at(810, 510)
+    await drag(page, at(800, 600), first, input, ctrl)
+    await expectNodes(page, [start, first, end])
+    await expect(page.getByTestId('overlay').locator('g > g > circle')).toHaveCount(ctrl ? 2 : 0)
+    await expect(page.getByTestId('history-entry')).toHaveCount(3)
+    await drag(page, first, second, input, ctrl)
+    await expectNodes(page, [start, second, end])
+    await expect(page.getByTestId('history-entry')).toHaveCount(4)
+    await expect(page.getByTestId('layer-row')).toHaveCount(2)
+    await expectView(page, zoom)
+  })
+}
+
+test('Editar nós insere com um clique e desfaz ou refaz a edição sem criar outra linha', async ({
+  page,
+}) => {
+  const { start, end, at } = await makeLine(page, 100)
+  await page.keyboard.press('a')
+  await expect(page.getByTestId('tool-nodes')).toHaveAttribute('aria-pressed', 'true')
+  const middle = at(800, 600)
+  await page.mouse.click(middle.x, middle.y)
+  await expectNodes(page, [start, middle, end])
+  const entries = page.getByTestId('history-entry')
+  await expect(entries).toHaveCount(3)
+  await page.keyboard.press('Control+z')
+  await expect(entries.nth(1)).toHaveAttribute('aria-pressed', 'true')
+  await expectNodes(page, [start, end])
+  await page.keyboard.press('Control+y')
+  await expect(entries.nth(2)).toHaveAttribute('aria-pressed', 'true')
+  await expectNodes(page, [start, middle, end])
+  const download = page.waitForEvent('download')
+  await page.getByTestId('save-project').click()
+  const project = JSON.parse(await readFile(await (await download).path(), 'utf8'))
+  expect(project.layers).toHaveLength(2)
+  expect(project.layers[1].shapes).toHaveLength(1)
+  expect(project.layers[1].shapes[0].nodes).toHaveLength(3)
+})
+
+test('insere vários pontos com zoom de 70% e a folha girada', async ({ page }) => {
+  await makeLine(page, 70)
+  const angle = page.locator('.quick .numberField input[max="180"]')
+  await angle.fill('30')
+  await angle.press('Enter')
+  await expectView(page, 70, 30)
+  const [start, end] = await page
+    .getByTestId('overlay')
+    .locator(':scope > g > circle')
+    .evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const box = node.getBoundingClientRect()
+        return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+      }),
+    )
+  const mid = (a: Point, b: Point) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })
+  const m = mid(start, end)
+  const first = { x: m.x - 80, y: m.y + 60 }
+  const second = { x: m.x + 60, y: m.y - 50 }
+  await drag(page, m, first, 'right')
+  await expectNodes(page, [start, first, end])
+  await drag(page, mid(first, end), second, 'pen', true)
+  await expectNodes(page, [start, first, second, end])
+  await expectView(page, 70, 30)
+})
+
+test('botão direito fora da linha mantém zoom e rotação sem alterar o desenho', async ({
+  page,
+}) => {
+  const { at } = await makeLine(page, 100)
+  const blank = at(800, 380)
+  await page.mouse.click(blank.x, blank.y, { button: 'right' })
+  await expectView(page, 80)
+  await page.keyboard.down('Control')
+  await page.mouse.click(blank.x, blank.y, { button: 'right' })
+  await page.keyboard.up('Control')
+  await expectView(page, 80, 15)
+  await expect(page.getByTestId('history-entry')).toHaveCount(2)
+})

@@ -71,6 +71,56 @@ async function setup() {
 }
 
 describe('comandos do estúdio', () => {
+  it('insere uma curva no traço, edita a alça e preserva os pontos ao reabrir', async () => {
+    const { draw, editor, run, reply } = await setup()
+    const settings = { scale: 8 }
+    await draw('line', a, b, settings)
+    const original = editor.activeShape!
+    const middle = { x: 11, y: a.y }
+    const corner = { x: 11, y: 12 }
+    await draw('line', middle, corner, { ...settings, ctrl: true, secondaryAt: middle })
+    const edited = editor.activeShape!
+    expect(edited.id).toBe(original.id)
+    expect(original.nodes).toHaveLength(2)
+    expect(edited.nodes).toHaveLength(3)
+    expect(edited.nodes[1]).toMatchObject(corner)
+    expect(edited.nodes[1].in!.x).toBeLessThan(11)
+    expect(edited.nodes[1].out!.x).toBeGreaterThan(11)
+    expect(editor.history.index).toBe(2)
+    await run({ op: 'undo' })
+    expect(editor.activeShape).toEqual(original)
+    await run({ op: 'redo' })
+    expect(editor.activeShape).toEqual(edited)
+    const handle = { x: 15, y: 14 }
+    await draw('line', edited.nodes[1].out!, handle, settings)
+    expect(editor.activeShape!.nodes[1].out).toEqual(handle)
+    const saved = structuredClone(editor.activeShape!)
+    await run({ op: 'save', kind: 'pincelab', transparent: true })
+    await run({ op: 'open', text: new TextDecoder().decode(reply('file').bytes) })
+    expect(editor.project.layers[1].shapes).toEqual([saved])
+    await run({ op: 'active', id: editor.project.layers[1].id })
+    await draw('nodes', corner, middle, settings)
+    expect(editor.activeShape!.nodes[1]).toMatchObject(middle)
+    expect(editor.activeShape!.nodes).toHaveLength(3)
+  })
+
+  it('cancela a inserção sem alterar o histórico e protege a camada bloqueada', async () => {
+    const { draw, editor, run, gesture } = await setup()
+    const settings = { scale: 8 }
+    await draw('line', a, b, settings)
+    const old = editor.current
+    const p = { x: 11, y: a.y }
+    await gesture('line', 'start', [p], settings)
+    expect(editor.project.layers[1].shapes![0].nodes).toHaveLength(3)
+    await gesture('line', 'move', [{ x: 10, y: 9 }], settings)
+    await gesture('line', 'cancel', [], settings)
+    expect(editor.current).toBe(old)
+    expect(editor.preview).toBeNull()
+    await run({ op: 'prop', id: old.active, patch: { locked: true } })
+    await expect(draw('line', p, p, settings)).rejects.toThrow('locked')
+    expect(editor.activeShape!.nodes).toHaveLength(2)
+  })
+
   it('recusa escala nula e propriedades inválidas sem destruir o documento', async () => {
     const { editor, run, draw, pixel } = await setup()
     await draw('pencil', a)

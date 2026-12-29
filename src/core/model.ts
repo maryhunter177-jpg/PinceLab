@@ -76,6 +76,8 @@ export type Settings = {
   tolerance: number
   scale: number
   straight: boolean
+  ctrl?: boolean
+  secondaryAt?: { x: number; y: number }
   layerName: string
 }
 export type LayerInfo = Omit<Layer, 'children' | 'shapes' | 'pixels'> & {

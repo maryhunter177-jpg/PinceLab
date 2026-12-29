@@ -8,6 +8,7 @@ export interface Sample {
   time: number
   pointerType: string
   buttons: number
+  ctrlKey?: boolean
   eraser: boolean
 }
 
@@ -36,10 +37,11 @@ export function packSamples(samples: Sample[]): ArrayBuffer {
 }
 
 const tip = 1
+const secondary = 2
 const eraser = 32
 const forward = 4 | 16 // middle or forward
-const backward = 2 | 8 // secondary or back
-const buttonMask = [tip, 4, 2, 8, 16, eraser]
+const backward = secondary | 8 // secondary or back
+const buttonMask = [tip, 4, secondary, 8, 16, eraser]
 
 function hasEraser(event: PointerEvent): boolean {
   return event.pointerType === 'pen' && (event.button === 5 || (event.buttons & eraser) !== 0)
@@ -56,6 +58,7 @@ function sample(event: PointerEvent, bounds: DOMRect, isEraser: boolean): Sample
     time: event.timeStamp,
     pointerType: event.pointerType,
     buttons: event.buttons,
+    ctrlKey: !!event.ctrlKey,
     eraser: isEraser,
   }
 }
@@ -67,6 +70,7 @@ interface Contact {
   erasing: boolean
   // Defined while navigation owns this gesture, including a tip-only tail.
   navigation?: number
+  secondaryDrag?: boolean
 }
 
 /** A cancellation without a physical sample emits an empty batch. */
@@ -74,6 +78,7 @@ export function createInputSource(
   element: HTMLElement,
   emit: (phase: Phase, samples: Sample[]) => void,
   navigate?: (direction: 1 | -1, ctrl: boolean, x: number, y: number) => void,
+  claimSecondary?: (x: number, y: number, ctrl: boolean) => boolean,
 ): InputSource {
   const doc = element.ownerDocument
   const view = doc.defaultView
@@ -129,6 +134,45 @@ export function createInputSource(
     }
   }
 
+  function startSecondary(point: PointerEvent, bounds: DOMRect, ctrl: boolean, hover?: Sample[]) {
+    if (
+      contact ||
+      !claimSecondary ||
+      (point.pointerType !== 'mouse' && point.pointerType !== 'pen') ||
+      hasEraser(point) ||
+      (!(point.buttons & secondary) && !(point.type === 'pointerdown' && point.button === 2))
+    )
+      return false
+    const first = sample(point, bounds, false)
+    if (!claimSecondary(first.x, first.y, ctrl)) return false
+    if (hover?.length) emit('hover', hover)
+    contact = {
+      id: point.pointerId,
+      type: point.pointerType,
+      drawing: true,
+      erasing: false,
+      secondaryDrag: true,
+    }
+    capture(point)
+    first.buttons |= secondary
+    first.ctrlKey = ctrl
+    emit('start', [first])
+    return true
+  }
+
+  function finishSecondary(point: PointerEvent, bounds: DOMRect) {
+    if (!contact?.secondaryDrag || point.buttons & secondary) return
+    const drawing = contact.drawing
+    // A tip already touching the surface must lift before it can start a stroke.
+    contact.drawing = false
+    if (!point.buttons) release()
+    if (drawing)
+      emit(
+        'end',
+        point.type === 'pointerup' || point.button === 2 ? [sample(point, bounds, false)] : [],
+      )
+  }
+
   function navigation(point: PointerEvent, bounds: DOMRect, down: boolean, ctrl: boolean): boolean {
     if (!navigate || (point.pointerType !== 'pen' && point.pointerType !== 'mouse')) return false
     // On a move, button denotes a *change*, including releases. Only buttons
@@ -162,6 +206,7 @@ export function createInputSource(
     if (!accepts(event)) return
     event.preventDefault()
     const bounds = element.getBoundingClientRect()
+    if (contact?.secondaryDrag || startSecondary(event, bounds, !!event.ctrlKey)) return
     if (navigation(event, bounds, true, !!event.ctrlKey) || contact) return
     const erasing = hasEraser(event)
     const drawing = erasing || event.button === 0 || (event.buttons & tip) !== 0
@@ -178,7 +223,22 @@ export function createInputSource(
     const events = coalesced?.length ? coalesced : [event]
     let batch: Sample[] = []
     for (const point of events) {
-      if (navigation(point, bounds, false, !!(point.ctrlKey || event.ctrlKey))) continue
+      const ctrl = !!(point.ctrlKey || event.ctrlKey)
+      if (contact?.secondaryDrag) {
+        if (point.buttons & secondary) {
+          if (contact.drawing) batch.push(sample(point, bounds, false))
+        } else {
+          if (batch.length) emit('move', batch)
+          batch = []
+          finishSecondary(point, bounds)
+        }
+        continue
+      }
+      if (startSecondary(point, bounds, ctrl, batch)) {
+        batch = []
+        continue
+      }
+      if (navigation(point, bounds, false, ctrl)) continue
       // A barrel button can stay held across tip contacts. Chord changes arrive
       // through movement events without additional pointerdown/pointerup pairs.
       const drawing =
@@ -205,6 +265,7 @@ export function createInputSource(
 
   function up(event: PointerEvent) {
     if (event.pointerId !== contact?.id) return
+    if (contact.secondaryDrag) return finishSecondary(event, element.getBoundingClientRect())
     const { drawing, erasing, navigation } = contact
     if (navigate && event.buttons & (tip | eraser)) return
     release()
@@ -241,7 +302,8 @@ export function createInputSource(
     options,
   )
   element.addEventListener('contextmenu', (event) => event.preventDefault(), options)
-  if (navigate) element.addEventListener('auxclick', (event) => event.preventDefault(), options)
+  if (navigate || claimSecondary)
+    element.addEventListener('auxclick', (event) => event.preventDefault(), options)
   view?.addEventListener('blur', reset, options)
   view?.addEventListener('pagehide', reset, options)
   doc.addEventListener(

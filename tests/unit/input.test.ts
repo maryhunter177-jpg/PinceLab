@@ -23,7 +23,12 @@ function pointer(name: string, fields: Fields = {}): PointerEvent {
   return event as PointerEvent
 }
 
-function fixture(raw = false, captureAvailable = true, editor = false) {
+function fixture(
+  raw = false,
+  captureAvailable = true,
+  editor = false,
+  claimSecondary?: Parameters<typeof createInputSource>[3],
+) {
   const view = new EventTarget()
   const doc = Object.assign(new EventTarget(), { defaultView: view, hidden: false })
   const captures = new Set<number>()
@@ -50,6 +55,7 @@ function fixture(raw = false, captureAvailable = true, editor = false) {
           steps.push(args)
         }
       : undefined,
+    claimSecondary,
   )
   const fire = (name: string, fields?: Fields) => surface.dispatchEvent(pointer(name, fields))
   const phases = () => batches.map((batch) => batch.phase)
@@ -166,6 +172,96 @@ describe('editor side buttons', () => {
     input.dispose()
     expect(fire('auxclick')).toBe(true)
     expect(fixture().fire('auxclick')).toBe(true)
+  })
+})
+
+describe('secondary drag ownership', () => {
+  it.each(['mouse', 'pen'])(
+    'captures a %s secondary press and suppresses navigation',
+    (pointerType) => {
+      const claims: [number, number, boolean][] = []
+      const { input, fire, phases, batches, steps, captures } = fixture(
+        false,
+        true,
+        true,
+        (...args) => {
+          claims.push(args)
+          return true
+        },
+      )
+      fire('pointerdown', { pointerType, button: 2, buttons: 0, ctrlKey: true })
+      expect([...captures]).toEqual([7])
+      fire(input.mode, { pointerType, buttons: 2, clientX: 43 })
+      fire(input.mode, { pointerType, buttons: 3, clientX: 50 })
+      fire('pointerup', { pointerType, button: 0, buttons: 2 })
+      fire('pointerup', { pointerType, button: 2, buttons: 0, clientX: 60 })
+      expect(claims).toEqual([[10.25, 19.5, true]])
+      expect(phases()).toEqual(['start', 'move', 'move', 'end'])
+      expect(batches[0]?.samples[0]).toMatchObject({ buttons: 2, ctrlKey: true })
+      expect(batches.map(({ samples }) => samples[0]?.x)).toEqual([10.25, 23, 30, 40])
+      expect(steps).toEqual([])
+      expect(captures.size).toBe(0)
+    },
+  )
+
+  it('captures a raw button transition in hover and ignores the remaining tip contact', () => {
+    const { input, fire, phases, batches, steps, captures } = fixture(
+      true,
+      true,
+      true,
+      (x, y, ctrl) => x === 12 && y === 19.5 && ctrl,
+    )
+    fire(input.mode, {
+      buttons: 1,
+      ctrlKey: true,
+      getCoalescedEvents: () => [
+        pointer(input.mode, { buttons: 0 }),
+        pointer(input.mode, { buttons: 2, clientX: 32 }),
+        pointer(input.mode, { buttons: 2, clientX: 42 }),
+        pointer(input.mode, { buttons: 3, clientX: 52 }),
+        pointer(input.mode, { buttons: 1, button: 2, clientX: 62 }),
+      ],
+    })
+    fire(input.mode, { buttons: 1 })
+    fire('pointerup', { button: 0, buttons: 0 })
+    expect(captures.size).toBe(0)
+    expect(phases()).toEqual(['hover', 'start', 'move', 'end'])
+    expect(batches[1]?.samples[0]?.ctrlKey).toBe(true)
+    expect(batches[2]?.samples.map(({ x }) => x)).toEqual([22, 32])
+    expect(steps).toEqual([])
+    fire('pointerdown', { ctrlKey: true })
+    expect(batches.at(-1)?.samples[0]?.ctrlKey).toBe(true)
+    expect(phases().at(-1)).toBe('start')
+  })
+
+  it('keeps a rejected press with navigation, even when moved over a target', () => {
+    const { input, fire, phases, steps } = fixture(true, true, true, (x) => x > 20)
+    fire('pointerdown', { button: 2, buttons: 2, ctrlKey: true })
+    fire(input.mode, { buttons: 2, clientX: 60 })
+    fire('pointerup', { buttons: 0, button: 2 })
+    expect(phases()).toEqual([])
+    expect(steps).toEqual([[-1, true, 10.25, 19.5]])
+  })
+
+  it('recovers from interruptions and never drags to a distant hover', () => {
+    const { input, fire, phases, steps, batches, captures, view } = fixture(
+      true,
+      true,
+      true,
+      () => true,
+    )
+    fire(input.mode, { buttons: 2 })
+    fire('pointerdown', { button: 2, buttons: 2 })
+    fire(input.mode, { buttons: 0, clientX: 1000 })
+    expect(batches.at(-1)).toEqual({ phase: 'end', samples: [] })
+    fire('pointerdown', { button: 2, buttons: 2 })
+    view.dispatchEvent(new Event('blur'))
+    fire('pointerup', { button: 2, buttons: 0 })
+    fire('pointerdown', { button: 2, buttons: 2 })
+    fire('pointercancel')
+    expect(phases()).toEqual(['start', 'end', 'start', 'cancel', 'start', 'cancel'])
+    expect(steps).toEqual([])
+    expect(captures.size).toBe(0)
   })
 })
 

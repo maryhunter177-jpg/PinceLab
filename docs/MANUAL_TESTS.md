@@ -76,6 +76,11 @@ Execute I1 a I4 em ambientes de teste independentes de **Windows 10 x64** e **Wi
 
 - **V1 · PENDENTE-MANUAL.** Com a One by Wacom, desenhe uma diagonal em Linha. Puxe o meio com a ponta e confira três pontos no mesmo traço. Segure Ctrl e mova o ponto central para criar uma curva. Ajuste uma alça e repita em outro trecho com o botão azul configurado para clique direito. Fora do traço, confira o zoom e a rotação com Ctrl. Confira o cancelamento por Esc, o histórico e a reabertura do projeto em uma cópia de teste.
 
+## Camadas e borracha
+
+- **C1 · PENDENTE-MANUAL.** Na Camada 1, importe uma imagem a 30% de opacidade, pinte com a caneta e trace uma curva com Linha. Passe a borracha pelo meio da curva. Verifique que há apenas uma camada, que os dois lados são editáveis e que Ctrl+Z restaura o trecho. Repita com a ponta borracha, se disponível.
+- **C2 · PENDENTE-MANUAL.** Crie duas camadas pelos botões. Segure o nome de uma delas com a ponta da caneta e solte acima e abaixo da outra. Confira o indicador, o cancelamento com Esc, a rolagem em uma lista longa e a restauração da ordem com Ctrl+Z.
+
 ## Importação pelo Windows
 
 - **R1 · PENDENTE-MANUAL.** Arraste uma imagem de teste do Explorador para o estúdio. Reduza a escala, ajuste a opacidade e importe com a camada de desenho marcada. Desenhe e oculte a referência. Apenas o traço novo deve permanecer visível. Repita colando uma imagem copiada de outro aplicativo.

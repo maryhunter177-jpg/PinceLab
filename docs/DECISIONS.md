@@ -44,3 +44,11 @@
 
 - O worker decide o alvo na camada ativa no início do gesto. Linha e Editar nós priorizam os pontos e as alças visíveis num raio de 9 px da tela. O traço aceita um novo ponto na projeção mais próxima, considerando também a espessura. O clique direito fora do traço volta à navegação pelo ponto original da tela. A decisão vale até soltar ou cancelar.
 - A divisão de um segmento cúbico usa de Casteljau e interpola a pressão. Um clique mantém a geometria. O arraste move o ponto com as alças e Ctrl ao iniciar o arraste cria uma tangente em um canto interno sem alças. O mesmo objeto recebe a alteração, com uma entrada de histórico por gesto confirmado. O formato de projeto permanece compatível.
+
+## Camada ativa e reordenação 0.2.5 · 29/12/2026
+
+- A pedido do usuário, a troca de ferramenta e a importação padrão preservam a identidade da camada ativa. Tanto a camada inicial como as criadas manualmente aceitam imagem, pintura e formas editáveis. Os vetores ficam sobre a parte raster. O compositor aplica opacidade, mesclagem e recorte ao conjunto. Para desenhar em uma pasta, selecione uma camada dentro dela.
+- O formato 1 permanece disponível para leitura e gravação de projetos com um único tipo de conteúdo por camada. O formato 2 acrescenta a combinação de pixels e vetores na mesma camada. O leitor valida os dois conteúdos antes de descomprimir. O limite de memória considera todos os buffers de pixels.
+- Importar, arrastar um arquivo ou colar compõe a imagem na camada ativa. Sem camada separada, a opacidade escolhida vale só para os pixels importados. Criar uma camada de desenho acima é uma escolha explícita em cada importação.
+- A borracha corta trechos de contornos vetoriais e mantém as curvas restantes editáveis. Formas preenchidas são apagadas como objetos inteiros. Uma seleção raster restringe a borracha a pixels. Um gesto sem efeito não registra edição.
+- O arraste pelo nome usa eventos de ponteiro com captura, rolagem nas bordas e cancelamento. O comando de reordenação usa os identificadores de origem e destino e preserva os filhos de grupos. O histórico guarda uma operação por mudança de ordem.

@@ -2,6 +2,14 @@
 
 Leia a especificação integral antes de iniciar cada tarefa. A solicitação posterior de 28/12 pede integrar agora o estúdio, testar e substituir a versão local. A validação desta entrega usa os requisitos do pedido atualizado e não depende de publicação.
 
+## Camadas e borracha 0.2.5 · 29/12/2026
+
+Desenho, importação e borracha usam a camada selecionada. A referência entra na Camada 1 de um projeto novo. Somente uma escolha explícita cria uma camada de desenho por cima. A lista permite reordenar camadas e pastas pelo nome.
+
+- Passaram lint, tipos, 182 testes TypeScript e 12 Rust. Dos 37 testes Playwright, 36 passaram na execução completa. A verificação de rolagem exigia 60 px onde a lista tinha 37 px disponíveis. Com 14 camadas, o teste passou a verificar os dois extremos calculados pelo navegador. Os três testes de reordenação passaram na repetição, assim como os tipos, ESLint e Prettier do ajuste.
+- Passaram os builds web e Tauri e a verificação da cópia HTML offline. O binário 0.2.5 em `artifacts/PinceLab.exe` foi conferido por SHA-256 e o atalho da Área de Trabalho aponta para ele. O executável anterior foi preservado e a sessão existente ficou aberta.
+- A verificação com caneta física permanece PENDENTE-MANUAL em [C1 e C2](MANUAL_TESTS.md).
+
 ## Edição direta de linhas 0.2.4 · 29/12/2026
 
 Na camada vetorial ativa, Linha e Editar nós inserem e movem pontos durante o mesmo gesto. Ctrl ao arrastar um canto cria alças de curva. O botão direito fora do traço e dos controles mantém os atalhos de navegação.

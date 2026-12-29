@@ -1,10 +1,10 @@
 # PinceLab para Windows
 
-O PinceLab é um estúdio de ilustração para Windows. Você pode combinar pintura raster e curvas vetoriais, importar uma referência e desenhar por cima dela em uma camada separada.
+O PinceLab é um estúdio de ilustração para Windows. Você pode combinar pintura, imagens de referência e curvas vetoriais na mesma camada ou separar os elementos em camadas.
 
 ![PinceLab em tema escuro com um desenho a lápis, três camadas e o histórico de edição](docs/images/pincelab-estudio.png)
 
-## Estúdio de ilustração 0.2.4 · teste local
+## Estúdio de ilustração 0.2.5 · teste local
 
 O estúdio abre com uma folha branca de 1600 × 1200 px e requer WebView2 e WebGL2. Se você baixou o código-fonte, siga as instruções de [desenvolvimento](#desenvolvimento) para executar o aplicativo.
 
@@ -12,14 +12,14 @@ O estúdio abre com uma folha branca de 1600 × 1200 px e requer WebView2 e WebG
 
 1. Clique em **Importar imagem** (Ctrl+I), arraste um arquivo local para a folha ou cole uma imagem copiada (Ctrl+V). No navegador, escolha **Copiar imagem**. Um link sozinho não contém a imagem.
 2. Na prévia, reduza a **Escala** para diminuir o desenho mantendo as proporções. Arraste a imagem ou use as setas para posicioná-la. Para enxergar bem os seus traços, experimente **30% de opacidade**. A parte fora da folha será recortada ao confirmar.
-3. Deixe **Criar uma camada de desenho acima da imagem** marcado e clique em **Importar**. O pincel já estará ativo na camada vazia. Use o olho da camada de referência para escondê-la e conferir os traços.
-4. Salve o projeto em `.pincelab` para manter as camadas separadas. Para exportar apenas seu desenho, oculte a referência antes da exportação.
+3. Confira o nome da camada na prévia e clique em **Importar**. A imagem entra na camada selecionada, inicialmente **Camada 1**. A opacidade escolhida na prévia afeta só a imagem importada. O pincel fica pronto para desenhar na mesma camada.
+4. Se quiser ocultar a referência depois, marque **Criar uma camada de desenho acima da imagem** antes de importar. O PinceLab cria uma camada vazia acima da que recebeu a imagem. Ao terminar, use o olho da camada de referência para ocultá-la e exporte o desenho.
 
 É possível importar PNG, JPG, WebP, GIF, BMP, ICO, SVG, AVIF, TIFF e outros [formatos de imagem](docs/FILE_FORMAT.md). A importação cria uma cópia em pixels e preserva o arquivo original. Para editar todas as camadas de um projeto, use **Arquivo > Abrir projeto**.
 
 ### Modelar uma linha vetorial
 
-1. Selecione a camada vetorial e use **Linha** ou **Editar nós** (A). Clique no meio do traço para inserir um ponto. Para posicioná-lo no mesmo gesto, arraste com a ponta da caneta ou com o botão esquerdo ou direito do mouse.
+1. Selecione a camada que contém a linha e use **Linha** ou **Editar nós** (A). Clique no meio do traço para inserir um ponto. Para posicioná-lo no mesmo gesto, arraste com a ponta da caneta ou com o botão esquerdo ou direito do mouse.
 2. Arraste o ponto para formar uma quina. Para deixá-la curva, segure **Ctrl** antes de começar a arrastar o ponto ou o traço. Puxe as alças azuis para ajustar cada lado. Você pode repetir em outros trechos do mesmo objeto.
 3. Use **Ctrl+Z** para desfazer o gesto ou **Ctrl+Y** para refazê-lo. Salve em `.pincelab` para continuar editando depois.
 
@@ -49,7 +49,9 @@ Se o botão perto da ponta ainda não responder, atribua **F8** a ele em um [per
 - Use **Arquivo > Novo** para trocar as dimensões ou começar com transparência. Em **Tela**, altere o tamanho da imagem, o tamanho da folha, a orientação ou o fundo. A barra rápida muda somente a visualização.
 - Selecione uma ferramenta à esquerda. Cada pincel mantém seus ajustes durante a sessão. A roda controla a matiz e o quadrado controla a saturação e o valor. Clique em uma amostra para escolher a cor primária e use Shift + clique para a secundária. O botão + adiciona uma cor à paleta local.
 - Para uma curva, pressione P, clique para adicionar nós e arraste para criar alças. Clique no primeiro nó para fechar ou pressione Enter para terminar. Esc cancela o caminho em construção. Pressione A para selecionar a curva e arrastar nós ou alças. O contorno usa a cor primária, e o preenchimento usa a secundária.
-- Ao alternar entre ferramentas raster e vetoriais, o primeiro traço cria uma camada compatível quando necessário. Dê dois cliques no nome para renomear. O botão da pasta envolve a camada ativa. Com a pasta selecionada, novas camadas entram nela. As setas movem camadas e permitem entrar na pasta logo abaixo ou sair dela. O recorte usa a transparência da base inferior.
+- A pintura e os vetores usam a camada ativa. Os vetores aparecem sobre os pixels dessa camada. Para separar o conteúdo, use os botões de criação no painel **Camadas**.
+- Para mudar a ordem, segure o nome da camada ou da pasta com o mouse ou a caneta, arraste e solte na linha indicada. A lista rola nas bordas. Esc cancela o arraste e Ctrl+Z desfaz a mudança. Dê dois cliques para renomear. As setas continuam disponíveis.
+- A borracha apaga pixels e corta linhas vetoriais, preservando os trechos restantes como curvas editáveis. Uma forma vetorial com preenchimento é apagada inteira ao ser atingida. Com uma seleção de pixels ativa, a borracha atua só nos pixels selecionados.
 - Para mover parte de uma camada raster, selecione com laço, retângulo ou varinha e arraste com V. Use Ctrl+T para alterar escala, ângulo e deslocamento. A varinha usa a composição visível e o balde usa a camada ativa.
 - **Arquivo > Salvar projeto** abre o seletor de destino. O arquivo `.pincelab` mantém pixels, curvas, grupos e propriedades das camadas. Salve antes de encerrar. O histórico e as seleções são temporários. Use **Arquivo > Salvar como…** (Ctrl+Shift+S) para escolher o formato. PNG, WebP e TIFF aceitam transparência. JPG e BMP usam fundo branco. SVG inclui somente os vetores visíveis exportáveis. O menu Abrir aceita projetos `.pincelab`.
 - **Ajuda > Diagnóstico da caneta** abre a bancada à parte. Fechar a bancada preserva o projeto. Somente os traços na bancada são temporários. Ative Windows Ink no driver para medir pressão variável. Mouse e caneta sem leitura usam pressão integral no estúdio.

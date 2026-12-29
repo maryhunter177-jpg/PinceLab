@@ -147,7 +147,10 @@ export function createInputSource(
         batch = []
         contact.drawing = drawing
         if (drawing) contact.erasing = hasEraser(point)
-        emit(drawing ? 'start' : 'end', [sample(point, bounds, contact.erasing)])
+        // A move with no buttons after a missed pointerup is already hover.
+        // It may be arbitrarily far from the last ink sample.
+        if (!drawing && point.buttons === 0) emit('end', [])
+        else emit(drawing ? 'start' : 'end', [sample(point, bounds, contact.erasing)])
       } else {
         batch.push(sample(point, bounds, contact?.drawing ? contact.erasing : hasEraser(point)))
       }

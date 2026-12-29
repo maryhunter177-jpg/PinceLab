@@ -115,9 +115,10 @@ describe('Pointer Events', () => {
   })
 
   it('recovers from a missed release without drawing from hover', () => {
-    const { fire, phases, captures } = fixture()
+    const { fire, phases, captures, batches } = fixture()
     fire('pointerdown')
-    fire('pointermove', { buttons: 0, pressure: 0 })
+    fire('pointermove', { buttons: 0, pressure: 0, clientX: 1105, clientY: 0 })
+    expect(batches.at(-1)).toEqual({ phase: 'end', samples: [] })
     expect(captures.size).toBe(0)
     fire('pointermove', { buttons: 0, pressure: 0 })
     fire('pointerdown')

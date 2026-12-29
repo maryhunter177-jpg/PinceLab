@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "diagnostics",
+  "description": "Somente a janela local de diagnóstico pode exportar amostras em Downloads.",
+  "windows": ["main"],
+  "permissions": ["allow-export-log"]
+}

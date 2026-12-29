@@ -47,6 +47,7 @@ const paths: Record<string, string> = {
   group: 'M3 6a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM3 10h18',
   copy: 'M8 8h13v13H8ZM4 16H3V3h13v1',
   remove: 'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15m-8 4v7m4-7v7',
+  reorder: 'M7 20V4L3 8m4-4 4 4m6-4v16l4-4m-4 4-4-4',
   up: 'M12 21V4m-7 7 7-7 7 7',
   down: 'M12 3v17m-7-7 7 7 7-7',
   inside: 'M4 4v9a3 3 0 0 0 3 3h13m-5-5 5 5-5 5',

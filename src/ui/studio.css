@@ -484,6 +484,7 @@ body,
     background: var(--soft);
   }
   .layerRow {
+    position: relative;
     padding: 0 5px;
     min-height: 47px;
     border-bottom: 1px solid var(--line);
@@ -493,6 +494,28 @@ body,
     background: var(--active);
     box-shadow: inset 3px 0 var(--accent);
   }
+  .layerRow[data-dragging] {
+    opacity: 0.55;
+  }
+  .layerDrop {
+    position: absolute;
+    right: 0;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--accent);
+    pointer-events: none;
+    z-index: 1;
+  }
+  .layerDrop.above {
+    top: 0;
+  }
+  .layerDrop.below {
+    bottom: 0;
+  }
+  .layerList.reordering,
+  .layerList.reordering * {
+    cursor: grabbing;
+  }
   .layerRow .command {
     margin-inline: 3px;
     width: 26px;
@@ -501,6 +524,9 @@ body,
     color: var(--muted);
   }
   .layerName {
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
     flex: 1;
     justify-content: flex-start;
     text-align: left;

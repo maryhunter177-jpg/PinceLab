@@ -37,6 +37,7 @@ export type Command =
     }
   | { op: 'jump'; index: number }
   | { op: 'active'; id: string }
+  | { op: 'reorder'; id: string; target: string; above: boolean }
   | {
       op: 'prop'
       id: string

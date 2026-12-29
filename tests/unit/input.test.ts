@@ -23,7 +23,7 @@ function pointer(name: string, fields: Fields = {}): PointerEvent {
   return event as PointerEvent
 }
 
-function fixture(raw = false, captureAvailable = true) {
+function fixture(raw = false, captureAvailable = true, editor = false) {
   const view = new EventTarget()
   const doc = Object.assign(new EventTarget(), { defaultView: view, hidden: false })
   const captures = new Set<number>()
@@ -39,13 +39,135 @@ function fixture(raw = false, captureAvailable = true) {
   })
   if (raw) Object.assign(view, { onpointerrawupdate: null })
   const batches: { phase: Phase; samples: Sample[] }[] = []
-  const input = createInputSource(surface as unknown as HTMLElement, (phase, samples) => {
-    batches.push({ phase, samples })
-  })
+  const steps: [number, boolean, number, number][] = []
+  const input = createInputSource(
+    surface as unknown as HTMLElement,
+    (phase, samples) => {
+      batches.push({ phase, samples })
+    },
+    editor
+      ? (...args) => {
+          steps.push(args)
+        }
+      : undefined,
+  )
   const fire = (name: string, fields?: Fields) => surface.dispatchEvent(pointer(name, fields))
   const phases = () => batches.map((batch) => batch.phase)
-  return { view, doc, captures, input, batches, fire, phases }
+  return { view, doc, captures, input, batches, fire, phases, steps }
 }
+
+describe('editor side buttons', () => {
+  it.each([
+    [1, 4, 1],
+    [2, 2, -1],
+    [3, 8, -1],
+    [4, 16, 1],
+  ])('maps button %i and mask %i to one step per press', (button, buttons, direction) => {
+    for (const pointerType of ['pen', 'mouse']) {
+      const { fire, input, steps, phases, captures } = fixture(false, true, true)
+      const fields = { pointerType, buttons }
+      expect(fire('pointerdown', { pointerType, button, buttons: 0, ctrlKey: true })).toBe(false)
+      fire(input.mode, fields)
+      fire(input.mode, { ...fields, clientX: 500 })
+      fire('pointerup', { pointerType, button, buttons: 0 })
+      fire('pointerdown', { ...fields, button: 0, clientX: 40 })
+      fire('pointerup', { pointerType, button, buttons: 0 })
+      expect(steps).toEqual([
+        [direction, true, 10.25, 19.5],
+        [direction, false, 20, 19.5],
+      ])
+      expect(phases()).toEqual([])
+      expect(captures.size).toBe(0)
+    }
+  })
+
+  it.each([true, false])(
+    'tracks edges inside coalesced hover without pointerdown (raw=%s)',
+    (raw) => {
+      const { fire, input, steps, phases } = fixture(raw, false, true)
+      const name = input.mode
+      fire(name, {
+        buttons: 2,
+        getCoalescedEvents: () => [
+          pointer(name, { buttons: 4, ctrlKey: true, clientX: 11, clientY: 42 }),
+          pointer(name, { buttons: 4 }),
+          pointer(name, { button: 1, buttons: 0 }),
+          pointer(name, { buttons: 2, clientY: 45 }),
+        ],
+      })
+      fire(name, { buttons: 2 })
+      fire(name, { buttons: 0 })
+      fire(name, { buttons: 2 })
+      fire('pointerup', { buttons: 0 })
+      expect(steps).toEqual([
+        [1, true, -9, 1.5],
+        [-1, false, 10.25, 4.5],
+        [-1, false, 10.25, 19.5],
+      ])
+      expect(phases()).toEqual([])
+    },
+  )
+
+  it('keeps navigation ownership until both the tip and side button are released', () => {
+    const { fire, input, steps, phases } = fixture(true, true, true)
+    fire(input.mode, { buttons: 2 })
+    fire('pointerdown', { button: 2, buttons: 2 })
+    fire(input.mode, { buttons: 3, button: 0 })
+    fire(input.mode, { buttons: 1, button: 2 })
+    fire(input.mode, { buttons: 1 })
+    fire('pointerup', { buttons: 0, button: 0 })
+    expect(phases()).toEqual([])
+    expect(steps).toEqual([[-1, false, 10.25, 19.5]])
+    fire('pointerdown')
+    fire('pointerup', { buttons: 0, button: 0 })
+    expect(phases()).toEqual(['start', 'end'])
+  })
+
+  it('keeps drawing across side-only reports and never joins to a distant hover', () => {
+    const { fire, input, phases, steps, batches } = fixture(false, true, true)
+    fire('pointerdown')
+    fire('pointerdown', { button: 2, buttons: 2 })
+    fire(input.mode, { buttons: 2, clientX: 1300 })
+    fire(input.mode, { buttons: 3, clientX: 42 })
+    fire('pointerup', { button: 2, buttons: 1 })
+    fire(input.mode, { buttons: 1, clientX: 44 })
+    fire(input.mode, { buttons: 4, clientX: 1200 })
+    fire('pointerup', { button: 1, buttons: 0, clientX: 1200 })
+    expect(phases()).toEqual(['start', 'move', 'move', 'end'])
+    expect(batches.flatMap(({ samples }) => samples.map(({ x }) => x))).toEqual([10.25, 22, 24])
+    expect(steps).toEqual([])
+  })
+
+  it('keeps eraser precedence and never maps touch or unrelated pointers', () => {
+    const { fire, input, batches, steps, phases } = fixture(false, true, true)
+    fire('pointerdown', { pointerType: 'touch', button: 2, buttons: 2 })
+    fire('pointercancel', { pointerType: 'touch' })
+    fire('pointerdown', { button: 5, buttons: 34 })
+    fire(input.mode, { pointerId: 12, pointerType: 'mouse', buttons: 4 })
+    fire(input.mode, { buttons: 34 })
+    fire('pointerup', { button: 5, buttons: 0 })
+    expect(phases()).toEqual(['hover', 'start', 'move', 'end'])
+    expect(batches.slice(1).every(({ samples }) => samples[0]?.eraser)).toBe(true)
+    expect(steps).toEqual([])
+  })
+
+  it('rearms on interruptions and stops browser auxiliary actions only in the editor', () => {
+    const { fire, input, steps, view, captures, phases } = fixture(true, true, true)
+    for (const cause of ['pointercancel', 'lostpointercapture', 'blur']) {
+      fire(input.mode, { buttons: 8 })
+      if (cause === 'blur') view.dispatchEvent(new Event(cause))
+      else fire(cause)
+      expect(captures.size).toBe(0)
+    }
+    expect(steps).toHaveLength(3)
+    expect(phases()).toEqual([])
+    expect(fire('auxclick')).toBe(false)
+    expect(fire('contextmenu')).toBe(false)
+    input.dispose()
+    expect(fire('auxclick')).toBe(true)
+    expect(fixture().fire('auxclick')).toBe(true)
+  })
+})
 
 describe('Pointer Events', () => {
   it.each([true, false])('uses one movement source and only coalesced children (raw=%s)', (raw) => {

@@ -37,6 +37,9 @@ export function packSamples(samples: Sample[]): ArrayBuffer {
 
 const tip = 1
 const eraser = 32
+const forward = 4 | 16 // middle or forward
+const backward = 2 | 8 // secondary or back
+const buttonMask = [tip, 4, 2, 8, 16, eraser]
 
 function hasEraser(event: PointerEvent): boolean {
   return event.pointerType === 'pen' && (event.button === 5 || (event.buttons & eraser) !== 0)
@@ -62,12 +65,15 @@ interface Contact {
   type: string
   drawing: boolean
   erasing: boolean
+  // Defined while navigation owns this gesture, including a tip-only tail.
+  navigation?: number
 }
 
 /** A cancellation without a physical sample emits an empty batch. */
 export function createInputSource(
   element: HTMLElement,
   emit: (phase: Phase, samples: Sample[]) => void,
+  navigate?: (direction: 1 | -1, ctrl: boolean, x: number, y: number) => void,
 ): InputSource {
   const doc = element.ownerDocument
   const view = doc.defaultView
@@ -111,12 +117,7 @@ export function createInputSource(
     return !contact || contact.id === event.pointerId
   }
 
-  function down(event: PointerEvent) {
-    if (!accepts(event) || contact) return
-    event.preventDefault()
-    const erasing = hasEraser(event)
-    const drawing = erasing || event.button === 0 || (event.buttons & tip) !== 0
-    contact = { id: event.pointerId, type: event.pointerType, drawing, erasing }
+  function capture(event: PointerEvent) {
     try {
       element.setPointerCapture(event.pointerId)
     } catch (error) {
@@ -126,7 +127,47 @@ export function createInputSource(
         throw error
       }
     }
-    emit(drawing ? 'start' : 'hover', [sample(event, element.getBoundingClientRect(), erasing)])
+  }
+
+  function navigation(point: PointerEvent, bounds: DOMRect, down: boolean, ctrl: boolean): boolean {
+    if (!navigate || (point.pointerType !== 'pen' && point.pointerType !== 'mouse')) return false
+    // On a move, button denotes a *change*, including releases. Only buttons
+    // tells us which switches are still held after a chord transition.
+    const buttons = point.buttons | (down ? (buttonMask[point.button] ?? 0) : 0)
+    const sides = buttons & (forward | backward)
+    const previous = contact?.navigation
+    if (previous === undefined) {
+      if (!sides || hasEraser(point)) return false
+      // A barrel-only report during a stroke is not a new position or a lift.
+      if (contact?.drawing) return !(buttons & (tip | eraser))
+      if (!contact) {
+        contact = { id: point.pointerId, type: point.pointerType, drawing: false, erasing: false }
+        capture(point)
+      }
+    }
+    if (!contact) return false
+    contact.navigation = sides
+    const pressed = sides & ~(previous ?? 0)
+    if (pressed) {
+      const x = point.clientX - bounds.left
+      const y = point.clientY - bounds.top
+      if (pressed & forward) navigate(1, ctrl, x, y)
+      if (pressed & backward) navigate(-1, ctrl, x, y)
+    }
+    if (!buttons) release()
+    return true
+  }
+
+  function down(event: PointerEvent) {
+    if (!accepts(event)) return
+    event.preventDefault()
+    const bounds = element.getBoundingClientRect()
+    if (navigation(event, bounds, true, !!event.ctrlKey) || contact) return
+    const erasing = hasEraser(event)
+    const drawing = erasing || event.button === 0 || (event.buttons & tip) !== 0
+    contact = { id: event.pointerId, type: event.pointerType, drawing, erasing }
+    capture(event)
+    emit(drawing ? 'start' : 'hover', [sample(event, bounds, erasing)])
   }
 
   function move(event: PointerEvent) {
@@ -137,6 +178,7 @@ export function createInputSource(
     const events = coalesced?.length ? coalesced : [event]
     let batch: Sample[] = []
     for (const point of events) {
+      if (navigation(point, bounds, false, !!(point.ctrlKey || event.ctrlKey))) continue
       // A barrel button can stay held across tip contacts. Chord changes arrive
       // through movement events without additional pointerdown/pointerup pairs.
       const drawing =
@@ -157,13 +199,20 @@ export function createInputSource(
     }
     if (batch.length) emit(contact?.drawing ? 'move' : 'hover', batch)
     // A zero-button update can be the first event after a missed release.
-    if (contact && !contact.drawing && event.buttons === 0) release()
+    if (contact && !contact.drawing && contact.navigation === undefined && event.buttons === 0)
+      release()
   }
 
   function up(event: PointerEvent) {
     if (event.pointerId !== contact?.id) return
-    const { drawing, erasing } = contact
+    const { drawing, erasing, navigation } = contact
+    if (navigate && event.buttons & (tip | eraser)) return
     release()
+    if (navigation !== undefined) return
+    if (navigate && drawing && event.button >= 1 && event.button <= 4) {
+      emit('end', [])
+      return
+    }
     emit(drawing ? 'end' : 'hover', [sample(event, element.getBoundingClientRect(), erasing)])
   }
 
@@ -192,6 +241,7 @@ export function createInputSource(
     options,
   )
   element.addEventListener('contextmenu', (event) => event.preventDefault(), options)
+  if (navigate) element.addEventListener('auxclick', (event) => event.preventDefault(), options)
   view?.addEventListener('blur', reset, options)
   view?.addEventListener('pagehide', reset, options)
   doc.addEventListener(

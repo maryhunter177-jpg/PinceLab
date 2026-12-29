@@ -25,6 +25,97 @@ async function image(page: Page, format = 'png') {
   }, mimeType)
   return { name: 'Retrato.' + format, mimeType, buffer: Buffer.from(bytes) }
 }
+async function openDrawing(
+  page: Page,
+  file: { name: string; buffer: Buffer; mimeType: string },
+  discard = false,
+) {
+  const choosing = page.waitForEvent('filechooser')
+  await page.keyboard.press('Control+o')
+  if (discard) await page.getByTestId('discard').click()
+  const chooser = await choosing
+  expect(await chooser.element().getAttribute('accept')).toBeNull()
+  await chooser.setFiles(file)
+}
+
+test('Ctrl+O abre JPEG em tamanho real e protege o desenho ao cancelar ou falhar', async ({
+  page,
+}) => {
+  test.setTimeout(90000)
+  await openDrawing(page, {
+    ...(await image(page, 'jpeg')),
+    name: 'Meu desenho.v1.JPG',
+    mimeType: '',
+  })
+  const title = page.getByTestId('project-name')
+  await expect(title).toHaveText('Meu desenho.v1')
+  await expect(page.locator('.documentName small')).toHaveText('160 × 96 px')
+  await expect(page.getByTestId('place-image')).toHaveCount(0)
+  await expect(page.getByTestId('layer-row')).toHaveCount(1)
+  await expect(page.getByTestId('layer-row')).toContainText('Meu desenho.v1')
+  await expect(page.getByTestId('action-undo')).toBeDisabled()
+  await page.getByTestId('stage').click()
+  await expect(title).toHaveText('Meu desenho.v1*')
+  await page.keyboard.press('Control+o')
+  await expect(page.getByTestId('discard')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await openDrawing(
+    page,
+    { name: 'texto.docx', mimeType: 'application/octet-stream', buffer: Buffer.from('invalid') },
+    true,
+  )
+  await expect(page.locator('.toast')).toContainText('danificado')
+  await expect(title).toHaveText('Meu desenho.v1*')
+  await expect(page.getByTestId('action-undo')).toBeEnabled()
+  await page.keyboard.press('Control+z')
+  await expect(title).toHaveText('Meu desenho.v1')
+  const download = page.waitForEvent('download')
+  await page.keyboard.press('Control+s')
+  const saved = await download
+  expect(saved.suggestedFilename()).toBe('Meu desenho.v1.pincelab')
+  const project = JSON.parse(await readFile(await saved.path(), 'utf8'))
+  const pixels = gunzipSync(Buffer.from(project.layers[0].pixels, 'base64'))
+  expect(pixels.length).toBe(160 * 96 * 4)
+  expect(pixels[0]).toBeGreaterThan(200)
+  expect(pixels[160 * 72 * 4]).toBeLessThan(30)
+})
+
+test('Abrir preserva transparência do PNG e lê SVG, WebP e PPM sem criar camadas extras', async ({
+  page,
+}) => {
+  const png = await page.evaluate(async () => {
+    const surface = new OffscreenCanvas(48, 16)
+    surface.getContext('2d')!.fillRect(0, 0, 16, 16)
+    return [...new Uint8Array(await (await surface.convertToBlob()).arrayBuffer())]
+  })
+  await openDrawing(page, { name: 'Contorno.png', mimeType: 'image/png', buffer: Buffer.from(png) })
+  await expect(page.getByTestId('project-name')).toHaveText('Contorno')
+  await expect(page.locator('.paper')).toHaveClass(/checker/)
+  const download = page.waitForEvent('download')
+  await page.keyboard.press('Control+s')
+  const project = JSON.parse(await readFile(await (await download).path(), 'utf8'))
+  expect(project.white).toBe(false)
+  const pixels = gunzipSync(Buffer.from(project.layers[0].pixels, 'base64'))
+  expect(pixels[3]).toBe(255)
+  expect(pixels[47 * 4 + 3]).toBe(0)
+  for (const file of [
+    {
+      name: 'Arte.svg',
+      mimeType: '',
+      buffer: Buffer.from(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 16"><rect width="32" height="16"/></svg>',
+      ),
+    },
+    await image(page, 'webp'),
+    { name: 'Pontos.ppm', mimeType: '', buffer: Buffer.from('P3 1 1 255 255 0 0') },
+  ]) {
+    await openDrawing(page, file)
+    await expect(page.getByTestId('project-name')).toHaveText(file.name.split('.')[0])
+    await expect(page.getByTestId('layer-row')).toHaveCount(1)
+    await expect(page.getByTestId('history-entry')).toHaveCount(1)
+  }
+})
+
 async function pasteOrDrop(page: Page, method: 'paste' | 'drop', format: string) {
   const { name, mimeType, buffer } = await image(page, format)
   await page.getByTestId('stage').evaluate(

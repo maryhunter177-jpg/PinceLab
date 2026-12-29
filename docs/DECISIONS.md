@@ -87,3 +87,7 @@ A janela do Windows, o estúdio e o diagnóstico mostram o nome definido em `pro
 O nome vem do arquivo escolhido pelo usuário, sem a extensão final `.pincelab`. A janela nativa envia ao estúdio apenas o nome do arquivo e seu conteúdo. O estúdio adota o novo título depois que o motor aceita o projeto ou que o Windows confirma a gravação. Um arquivo renomeado pelo Explorador também abre com o nome atualizado. O formato em disco permanece igual.
 
 O ícone da folha, o título e o menu Arquivo abrem a mesma caixa de edição. A mudança de nome entra no aviso de alterações pendentes e sugere o destino do próximo salvamento. O usuário confirma o destino no Windows. Exportar uma imagem preserva o título e o estado de salvamento do projeto.
+
+## Abrir imagens como documentos · 0.2.10 local · 29/12/2026
+
+O seletor de abertura aceita todos os arquivos. O diálogo de gravação continua validando a extensão do formato escolhido. A plataforma trata os projetos como texto e mantém os dados das imagens em formato binário. O comando de abertura de imagem reutiliza os leitores de importação e transfere os pixels para o motor, que valida as dimensões e o tamanho do buffer antes de trocar o documento e reiniciar o histórico. Ctrl+I continua inserindo uma referência no documento atual.

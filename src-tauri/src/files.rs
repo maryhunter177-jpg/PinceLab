@@ -13,6 +13,8 @@ use windows_sys::Win32::UI::Controls::Dialogs::{
 };
 
 const MAX_FILE: usize = 448 * 1024 * 1024;
+const MAX_IMAGE: usize = 128 * 1024 * 1024;
+const IMAGES: &str = "*.jpg;*.jpeg;*.jfif;*.jpe;*.png;*.apng;*.webp;*.gif;*.bmp;*.ico;*.avif;*.svg;*.psd;*.tif;*.tiff;*.heic;*.heif;*.tga;*.targa;*.qoi;*.ppm;*.pgm;*.pbm;*.pnm";
 type FileResult<T> = Result<T, &'static str>;
 
 fn extension(name: &str) -> FileResult<&str> {
@@ -45,19 +47,37 @@ fn matches_format(ext: &str, suffix: &str) -> bool {
     suffix.eq_ignore_ascii_case(ext) || aliases(ext).iter().any(|e| suffix.eq_ignore_ascii_case(e))
 }
 
-fn choose(window: &WebviewWindow, suggestion: Option<&str>) -> FileResult<Option<PathBuf>> {
-    let ext = match suggestion {
-        Some(name) => extension(name)?,
-        None => "pincelab",
+enum Picker<'a> {
+    Open { all_files: &'a str, images: &'a str },
+    Save(&'a str),
+}
+
+fn open_filter(all_files: &str, images: &str) -> FileResult<String> {
+    if [all_files, images]
+        .iter()
+        .any(|s| s.is_empty() || s.len() > 128 || s.contains('\0'))
+    {
+        return Err("DIALOG_FAILED");
+    }
+    Ok(format!(
+        "{all_files} (*.*)\0*.*\0{images}\0{IMAGES}\0*.pincelab\0*.pincelab\0\0"
+    ))
+}
+
+fn choose(window: &WebviewWindow, picker: Picker<'_>) -> FileResult<Option<PathBuf>> {
+    let (suggestion, ext, filter) = match picker {
+        Picker::Open { all_files, images } => (None, "", open_filter(all_files, images)?),
+        Picker::Save(name) => {
+            let ext = extension(name)?;
+            let patterns = if aliases(ext).is_empty() {
+                format!("*.{ext}")
+            } else {
+                format!("*.{}", aliases(ext).join(";*."))
+            };
+            (Some(name), ext, format!("{patterns}\0{patterns}\0\0"))
+        }
     };
-    let patterns = if aliases(ext).is_empty() {
-        format!("*.{ext}")
-    } else {
-        format!("*.{}", aliases(ext).join(";*."))
-    };
-    let filter = format!("{patterns}\0{patterns}\0\0")
-        .encode_utf16()
-        .collect::<Vec<_>>();
+    let filter = filter.encode_utf16().collect::<Vec<_>>();
     let default_ext = format!("{ext}\0").encode_utf16().collect::<Vec<_>>();
     let mut path = vec![0u16; 32_768];
     if let Some(name) = suggestion {
@@ -73,7 +93,7 @@ fn choose(window: &WebviewWindow, suggestion: Option<&str>) -> FileResult<Option
         lpstrFilter: filter.as_ptr(),
         nFilterIndex: 1,
         // The legacy dialog may truncate a default extension to three characters.
-        lpstrDefExt: if ext.len() > 3 {
+        lpstrDefExt: if suggestion.is_none() || ext.len() > 3 {
             std::ptr::null()
         } else {
             default_ext.as_ptr()
@@ -127,12 +147,12 @@ fn choose(window: &WebviewWindow, suggestion: Option<&str>) -> FileResult<Option
         path[..completed.len()].copy_from_slice(&completed);
         dialog.lpstrFile = path.as_mut_ptr();
     };
-    let suffix = path
-        .extension()
-        .and_then(|x| x.to_str())
-        .ok_or("NAME_INVALID")?;
     if !path.is_absolute()
-        || !matches_format(ext, suffix)
+        || (suggestion.is_some()
+            && !path
+                .extension()
+                .and_then(|x| x.to_str())
+                .is_some_and(|s| matches_format(ext, s)))
         || path
             .file_name()
             .is_none_or(|s| s.to_string_lossy().contains(':'))
@@ -149,31 +169,54 @@ fn filename(path: &Path) -> FileResult<String> {
         .ok_or("NAME_INVALID")
 }
 
-fn read_project(path: &Path) -> FileResult<Vec<u8>> {
+fn read_document(path: &Path) -> FileResult<Vec<u8>> {
+    let project = path
+        .extension()
+        .is_some_and(|s| s.eq_ignore_ascii_case("pincelab"));
+    let limit = if project { MAX_FILE } else { MAX_IMAGE };
     let file = File::open(path).map_err(|_| "OPEN_FAILED")?;
     let metadata = file.metadata().map_err(|_| "OPEN_FAILED")?;
-    if !metadata.is_file() || metadata.len() > MAX_FILE as u64 {
-        return Err("FILE_TOO_LARGE");
+    if !metadata.is_file() || metadata.len() == 0 {
+        return Err("FILE_INVALID");
+    }
+    if metadata.len() > limit as u64 {
+        return Err(if project {
+            "FILE_TOO_LARGE"
+        } else {
+            "IMAGE_LIMIT"
+        });
     }
     // IPC only: UTF-8 filename, NUL, original file bytes. Never expose the directory.
     let mut bytes = filename(path)?.into_bytes();
     bytes.push(0);
     let prefix = bytes.len();
-    bytes.reserve(metadata.len() as usize);
-    file.take((MAX_FILE + 1) as u64)
+    bytes
+        .try_reserve_exact(metadata.len() as usize + 1)
+        .map_err(|_| "FILE_TOO_LARGE")?;
+    file.take((metadata.len() + 1).min((limit + 1) as u64))
         .read_to_end(&mut bytes)
         .map_err(|_| "OPEN_FAILED")?;
-    if bytes.len() == prefix || bytes.len() - prefix > MAX_FILE {
+    if bytes.len() - prefix != metadata.len() as usize {
         return Err("FILE_INVALID");
     }
     Ok(bytes)
 }
 
 #[tauri::command]
-pub async fn open_project(window: WebviewWindow) -> FileResult<Response> {
+pub async fn open_project(
+    window: WebviewWindow,
+    all_files: String,
+    images: String,
+) -> FileResult<Response> {
     tauri::async_runtime::spawn_blocking(move || {
-        let data = match choose(&window, None)? {
-            Some(path) => read_project(&path)?,
+        let data = match choose(
+            &window,
+            Picker::Open {
+                all_files: &all_files,
+                images: &images,
+            },
+        )? {
+            Some(path) => read_document(&path)?,
             None => Vec::new(),
         };
         Ok(Response::new(data))
@@ -234,7 +277,7 @@ pub async fn save_file(window: WebviewWindow, request: Request<'_>) -> FileResul
     }
     let data = data.clone();
     tauri::async_runtime::spawn_blocking(move || {
-        let Some(path) = choose(&window, Some(&name))? else {
+        let Some(path) = choose(&window, Picker::Save(&name))? else {
             return Ok(None);
         };
         let selected = filename(&path)?;
@@ -304,11 +347,27 @@ mod tests {
         let path = dir.path().join("Ilustração 2.v3.pincelab");
         std::fs::write(&path, b"{}").unwrap();
         assert_eq!(
-            read_project(&path).unwrap(),
+            read_document(&path).unwrap(),
             "Ilustração 2.v3.pincelab\0{}".as_bytes()
         );
         std::fs::write(&path, b"").unwrap();
-        assert_eq!(read_project(&path), Err("FILE_INVALID"));
+        assert_eq!(read_document(&path), Err("FILE_INVALID"));
+    }
+
+    #[test]
+    fn opens_binary_images_with_an_unrestricted_first_filter() {
+        let filter = open_filter("Todos os arquivos", "Imagens").unwrap();
+        assert!(filter.starts_with("Todos os arquivos (*.*)\0*.*\0Imagens\0"));
+        assert!(filter.contains("*.jpg;") && filter.contains("*.png;"));
+        assert!(filter.ends_with("\0*.pincelab\0\0"));
+        assert!(open_filter("x\0*.exe", "Imagens").is_err());
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("Desenho.JPG");
+        std::fs::write(&path, [255, 216, 0, 128]).unwrap();
+        assert_eq!(
+            read_document(&path).unwrap(),
+            b"Desenho.JPG\0\xff\xd8\0\x80"
+        );
     }
 
     #[test]

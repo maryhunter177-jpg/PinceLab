@@ -8,7 +8,13 @@ import {
   validSize,
 } from './model'
 export const uid = () => crypto.randomUUID()
-export function createLayer(type: Layer['type'], name: string, w: number, h: number): Layer {
+export function createLayer(
+  type: Layer['type'],
+  name: string,
+  w: number,
+  h: number,
+  pixels?: Uint8ClampedArray,
+): Layer {
   const base = {
     name,
     id: uid(),
@@ -22,7 +28,7 @@ export function createLayer(type: Layer['type'], name: string, w: number, h: num
   }
   if (type === 'group') return { ...base, children: [] }
   if (type === 'vector') return { ...base, shapes: [] }
-  return { ...base, pixels: new Uint8ClampedArray(w * h * 4) }
+  return { ...base, pixels: pixels ?? new Uint8ClampedArray(w * h * 4) }
 }
 export function fresh(width: number, height: number, white: boolean, name: string): Project {
   if (!validSize(width, height)) throw Error('limit')

@@ -108,6 +108,27 @@ function render(source: ImageSource, p: Placement, layer: Layer, w: number, h: n
   return result
 }
 
+function validateImage(image: ImageSource) {
+  validateDimensions(image.width, image.height)
+  if (
+    !(image.pixels instanceof Uint8ClampedArray) ||
+    image.pixels.length !== image.width * image.height * 4
+  )
+    throw Error('badImage')
+}
+
+// Opening transfers ownership to the new document. No resampling or empty base layer.
+export function imageDocument(image: ImageSource): Project {
+  validateImage(image)
+  const { width, height, pixels, name } = image
+  return {
+    width,
+    height,
+    white: false,
+    layers: [createLayer('raster', name, width, height, pixels)],
+  }
+}
+
 // Keep the active layer's identity and sibling order, including inside groups.
 export function placeImage(
   doc: Project,
@@ -117,10 +138,8 @@ export function placeImage(
   activeId: string,
 ): Snapshot {
   const { width: w, height: h } = doc
-  validateDimensions(image.width, image.height)
+  validateImage(image)
   if (
-    !(image.pixels instanceof Uint8ClampedArray) ||
-    image.pixels.length !== image.width * image.height * 4 ||
     ![p.x, p.y, p.width, p.height].every(Number.isSafeInteger) ||
     p.width < 1 ||
     p.height < 1 ||

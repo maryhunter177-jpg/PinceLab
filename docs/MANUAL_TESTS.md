@@ -8,6 +8,12 @@ Registre data, versão do aplicativo, commit, origem e SHA-256 do instalador, ve
 
 Use desenhos de teste. Os registros podem conter coordenadas e horários que permitem reconstruir gestos. Guarde os arquivos localmente e revise o conteúdo antes de compartilhá-los.
 
+## A1 · Abrir imagens no Windows · 0.2.10
+
+1. Pressione Ctrl+O. Confira o filtro **Todos os arquivos**, alterne para **Imagens e desenhos** e abra um JPG. Verifique o nome, as dimensões e a camada única.
+2. Faça um traço, pressione Ctrl+O e cancele o aviso de alterações. Confira que o traço permanece. Com Ctrl+S, salve uma cópia em `.pincelab` e confira que o JPG original continua intacto.
+3. Abra um PNG com transparência, depois use Ctrl+I para posicionar uma referência. Compare com a abertura de um projeto pelo filtro `*.pincelab`, que recupera a estrutura de camadas.
+
 ## N1 · Nome do projeto no Windows · 0.2.9
 
 1. Clique na folha com **+**, digite **Esboço 1** e pressione Enter. Faça um traço e salve com Ctrl+S. No diálogo do Windows, altere a sugestão para **Estudo.v2.pincelab**.

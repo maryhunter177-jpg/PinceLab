@@ -26,7 +26,7 @@ import {
   type PaintTool,
 } from '../../core/model'
 import type { Command, Reply, Style, StudioState } from '../../core/actions'
-import { placeImage } from '../raster/place'
+import { imageDocument, placeImage } from '../raster/place'
 import { reorder } from '../../core/reorder'
 import { eraseVectors } from '../vector/erase'
 import { compose } from '../compositor'
@@ -609,7 +609,8 @@ export class Editor {
         return
       }
       case 'open':
-        this.reset(await decodeProject(c.text), 'open')
+      case 'openImage':
+        this.reset(c.op === 'open' ? await decodeProject(c.text) : imageDocument(c.image), 'open')
         this.send({ v: 1, type: 'loaded' })
         break
       case 'save': {

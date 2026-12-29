@@ -16,7 +16,7 @@ export type {
 } from '../core/model'
 export type { Sample } from '../engine/input'
 export type { StudioState, Command, Reply, ImageSource, Placement } from '../core/actions'
-export { openProject, saveFile } from '../platform/files'
+export { openDocument, saveFile } from '../platform/files'
 export { protect, closeWindow, setWindowTitle } from '../platform/close'
 export { shapePath } from '../engine/vector'
 export type View = { scale: number; x: number; y: number; angle: number; mirror: boolean }
@@ -302,7 +302,12 @@ export function session(
         send('end', [])
         gesture = undefined
       }
-      execute(command, command.op === 'place' ? [command.image.pixels.buffer as ArrayBuffer] : [])
+      execute(
+        command,
+        command.op === 'place' || command.op === 'openImage'
+          ? [command.image.pixels.buffer as ArrayBuffer]
+          : [],
+      )
     },
     destroy() {
       window.clearInterval(clock)

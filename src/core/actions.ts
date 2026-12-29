@@ -17,6 +17,7 @@ export interface Placement {
 export type Command =
   | { op: 'new'; width: number; height: number; white: boolean; name: string }
   | { op: 'open'; text: string }
+  | { op: 'openImage'; image: ImageSource }
   | { op: 'place'; image: ImageSource; placement: Placement; drawName: string }
   | {
       op: 'save'

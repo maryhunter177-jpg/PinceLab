@@ -1,7 +1,9 @@
 import { expect, it, vi } from 'vitest'
 import { invoke } from '@tauri-apps/api/core'
 import { projectStem, validProjectName } from '../../src/application/projectName'
-import { openProject, saveFile } from '../../src/platform/files'
+import { openDocument, saveFile } from '../../src/platform/files'
+
+const labels = { allFiles: 'Todos os arquivos', images: 'Imagens e desenhos' }
 
 vi.mock('@tauri-apps/api/core', () => ({ invoke: vi.fn(), isTauri: () => true }))
 
@@ -27,11 +29,26 @@ it('keeps accents and internal periods and removes only the project suffix', () 
 it('reads the native filename separately from the file and handles cancellation', async () => {
   const call = vi.mocked(invoke)
   call.mockResolvedValueOnce(new TextEncoder().encode('Meu esboço.pincelab\0{"a":1}').buffer)
-  await expect(openProject()).resolves.toEqual({ name: 'Meu esboço.pincelab', text: '{"a":1}' })
+  await expect(openDocument(labels)).resolves.toEqual({
+    name: 'Meu esboço.pincelab',
+    text: '{"a":1}',
+  })
+  expect(call).toHaveBeenLastCalledWith('open_project', labels)
   call.mockResolvedValueOnce(new ArrayBuffer(0))
-  await expect(openProject()).resolves.toBeNull()
+  await expect(openDocument(labels)).resolves.toBeNull()
   call.mockResolvedValueOnce(new Uint8Array([97, 98]).buffer)
-  await expect(openProject()).rejects.toThrow('FILE_INVALID')
+  await expect(openDocument(labels)).rejects.toThrow('FILE_INVALID')
+})
+
+it('keeps binary image bytes intact when opening through Windows', async () => {
+  const bytes = [255, 216, 0, 128]
+  vi.mocked(invoke).mockResolvedValueOnce(
+    new Uint8Array([...new TextEncoder().encode('Coração.JPG\0'), ...bytes]).buffer,
+  )
+  const selected = await openDocument(labels)
+  if (!selected || !('image' in selected)) throw Error('missing image')
+  expect(selected.image.name).toBe('Coração.JPG')
+  expect([...new Uint8Array(await selected.image.arrayBuffer())]).toEqual(bytes)
 })
 
 it('uses the final Windows filename instead of the suggestion only after saving', async () => {

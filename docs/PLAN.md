@@ -2,6 +2,13 @@
 
 Leia a especificação integral antes de iniciar cada tarefa. A solicitação posterior de 28/12 pede integrar agora o estúdio, testar e substituir a versão local. A validação desta entrega usa os requisitos do pedido atualizado e não depende de publicação.
 
+## Abertura de imagens · 0.2.10 local · 29/12/2026
+
+- **Arquivo > Abrir** (Ctrl+O) aceita projetos e imagens e oferece o filtro **Todos os arquivos**. Os [formatos e limites](FILE_FORMAT.md) são os mesmos usados pela importação de imagens. O arquivo original é preservado.
+- Passou `pnpm check` com 193 testes TypeScript, 14 Rust e 44 Playwright. Entre os casos novos estão JPEG em tamanho original, PNG com transparência, SVG, PPM, WebP e preservação do desenho após falha ou cancelamento. A versão web de produção abriu 58 imagens locais em uma verificação de leitura sem janelas visíveis.
+- O seletor nativo do Windows permanece PENDENTE-MANUAL em [A1](MANUAL_TESTS.md).
+- O Tauri gerou o executável e o instalador x64. O executável local 0.2.10 confere por SHA-256 com a compilação e é o destino do atalho da Área de Trabalho. A 0.2.9 foi preservada em backup.
+
 ## Nome do projeto · 0.2.9 local · 29/12/2026
 
 - O nome aparece no título do Windows e na barra do documento. Clique na folha com **+** ou no nome para editar. Também é possível nomear em **Arquivo > Novo** ou usar **Arquivo > Renomear projeto**.

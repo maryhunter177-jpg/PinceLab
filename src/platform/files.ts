@@ -3,35 +3,46 @@ import { invoke, isTauri } from '@tauri-apps/api/core'
 const maxFile = 448 * 1024 * 1024
 const decoder = new TextDecoder('utf-8', { fatal: true })
 
-export function decodeProjectFile(buffer: ArrayBuffer) {
+type OpenedFile = { name: string; text: string } | { name: string; image: File }
+type FileLabels = { allFiles: string; images: string }
+const isProject = (name: string) => /\.pincelab$/i.test(name)
+
+function project(name: string, bytes: Uint8Array): OpenedFile {
+  if (!bytes.length || bytes.length > maxFile) throw Error('file')
+  try {
+    return { name, text: decoder.decode(bytes) }
+  } catch {
+    throw Error('file')
+  }
+}
+
+function decodeDocument(buffer: ArrayBuffer): OpenedFile | null {
   const bytes = new Uint8Array(buffer)
   if (!bytes.length) return null
   // Matches the native open_project response. The .pincelab file itself is unchanged.
   const separator = bytes.indexOf(0)
   if (separator <= 0 || separator === bytes.length - 1) throw Error('FILE_INVALID')
-  return {
-    name: decoder.decode(bytes.subarray(0, separator)),
-    text: decoder.decode(bytes.subarray(separator + 1)),
-  }
+  const name = decoder.decode(bytes.subarray(0, separator))
+  const content = bytes.subarray(separator + 1)
+  if (isProject(name)) return project(name, content)
+  return { name, image: new File([content], name) }
 }
 
-export async function openProject() {
+export async function openDocument(labels: FileLabels): Promise<OpenedFile | null> {
   if (isTauri()) {
-    return decodeProjectFile(await invoke<ArrayBuffer>('open_project'))
+    return decodeDocument(await invoke<ArrayBuffer>('open_project', labels))
   }
   const file = await new Promise<File | null>((resolve) => {
     const input = document.createElement('input')
     input.type = 'file'
-    input.accept = '.pincelab'
     input.onchange = () => resolve(input.files?.[0] ?? null)
     input.oncancel = () => resolve(null)
     input.click()
   })
   if (!file) return null
-  if (!file.name.toLowerCase().endsWith('.pincelab') || file.size === 0 || file.size > maxFile) {
-    throw Error('FILE_INVALID')
-  }
-  return { name: file.name, text: decoder.decode(await file.arrayBuffer()) }
+  if (!isProject(file.name)) return { name: file.name, image: file }
+  if (file.size > maxFile) throw Error('file')
+  return project(file.name, new Uint8Array(await file.arrayBuffer()))
 }
 
 const types: Record<string, string> = {

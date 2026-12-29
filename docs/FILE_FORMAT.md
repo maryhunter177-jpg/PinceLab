@@ -71,7 +71,13 @@ O leitor limita a profundidade e a quantidade de estruturas antes de interpretar
 
 No Windows, a interface fornece apenas um nome sugerido. O aplicativo pede o destino em diálogo nativo e confirma a substituição de arquivos existentes. O Rust grava um arquivo temporário no mesmo diretório, sincroniza, confere o tamanho e compara os bytes com o conteúdo original antes da substituição. Ao gravar em um novo destino, preserva um eventual arquivo criado por outro processo durante a escrita. Cancelar o diálogo mantém o documento em memória. No navegador, a gravação usa o mecanismo de download e a confirmação final fica a cargo do navegador.
 
-## Importar na camada ativa
+## Abrir ou importar
+
+Em **Arquivo > Abrir** (Ctrl+O), o Windows começa em **Todos os arquivos**. Também há filtros para imagens e para projetos. Um arquivo `.pincelab` recupera a estrutura editável. Uma imagem compatível abre como documento independente com seu nome, dimensões, transparência e uma única camada de pixels. **Salvar projeto** (Ctrl+S) sugere o mesmo nome com a extensão `.pincelab`. Para gerar outra imagem, use **Salvar como** ou **Exportar**.
+
+O seletor permite escolher arquivos mesmo sem uma extensão conhecida. Os leitores disponíveis determinam quais arquivos podem ser abertos. Cancelar ou escolher um arquivo inválido mantém o desenho anterior.
+
+## Importar na camada ativa (Ctrl+I)
 
 A importação combina os pixels da imagem com os da camada ativa e preserva os vetores. Só os pixels dentro da folha entram no projeto. A prévia usa a miniatura da composição e pode diferir do resultado em camadas cobertas, recortadas ou com mesclagem. Na opção de desenho separado sobre uma camada vazia padrão, a opacidade da referência continua ajustável pelo painel. A nova camada de desenho só é criada mediante seleção explícita, logo acima do destino. Ctrl+Z desfaz a operação inteira.
 
@@ -83,9 +89,9 @@ A importação combina os pixels da imagem com os da camada ativa e preserva os 
 | TIFF | Leitor interno para RGB e RGBA sem compressão. Outras variantes dependem dos decodificadores do Windows. |
 | TGA, QOI e Netpbm | Variantes compatíveis com o leitor interno, incluindo PBM, PGM e PPM (P1 a P6). |
 | HEIC, HEIF e outros formatos com codec instalado | O aplicativo Windows tenta ler a primeira imagem pelo Windows Imaging Component. A cópia HTML não possui esse recurso. |
-| Projeto `.pincelab` | Composição visível em uma única camada. Use Abrir projeto para recuperar a estrutura editável. |
+| Projeto `.pincelab` | **Importar imagem** traz a composição visível em uma camada. **Abrir** recupera a estrutura editável. |
 
-Importe um arquivo por vez, até 128 MiB (16 MiB para SVG), 8192 px em cada dimensão e 33.554.432 pixels no total. Os limites de memória e de camadas do projeto também se aplicam. O arquivo de origem não é alterado. Documentos PDF e formatos de projeto AI e CDR não têm leitor próprio.
+Abra ou importe uma imagem por vez, até 128 MiB (16 MiB para SVG), 8192 px em cada dimensão e 33.554.432 pixels no total. Os limites de memória e de camadas do projeto também se aplicam. O arquivo de origem não é alterado. Documentos PDF e projetos SAI, SAI2, AI e CDR não têm leitor próprio. Para esses formatos, exporte uma cópia em PNG no programa de origem e mantenha o projeto original para editar suas camadas.
 
 ## Exportar imagens
 

@@ -5,7 +5,7 @@ import { projectStem, validProjectName } from '../application/projectName'
 import {
   initialView,
   session,
-  openProject,
+  openDocument,
   saveFile,
   setWindowTitle,
   protect,
@@ -86,6 +86,9 @@ const shortcuts: Record<string, Action> = {
   '-': 'zoomOut',
 }
 const cmdErrors: Record<string, Label> = {
+  IMAGE_LIMIT: 'imageLimit',
+  FILE_INVALID: 'badImage',
+  FILE_TOO_LARGE: 'limit',
   file: 'badFile',
   badImage: 'badImage',
   imageLimit: 'imageLimit',
@@ -328,15 +331,23 @@ export function Studio() {
         return
       }
       working(true)
-      const file = await openProject()
-      if (file) {
+      const file = await openDocument({ allFiles: t('allFiles'), images: t('images') })
+      if (!file) {
+        working(false)
+      } else if ('image' in file) {
+        const image = await importImage(file.image, t('layer') + ' 1')
+        const name = file.name.replace(/\.[^.]+$/, '').trim() || image.name
+        loading.current = { name, saved: name }
+        send({ op: 'openImage', image })
+      } else {
         const name = projectStem(file.name)
         loading.current = { name, saved: name }
         send({ op: 'open', text: file.text })
-      } else working(false)
-    } catch {
+      }
+    } catch (error) {
       working(false)
-      notify('busyFile')
+      const code = error instanceof Error ? error.message : String(error)
+      notify(cmdErrors[code] ?? 'busyFile')
     }
   }
   function request(action: Continuation) {

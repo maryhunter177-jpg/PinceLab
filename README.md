@@ -1,6 +1,6 @@
 # PinceLab para Windows
 
-## Estúdio de ilustração 0.2.1 · teste local
+## Estúdio de ilustração 0.2.2 · teste local
 
 Abra o atalho **PinceLab** da Área de Trabalho ou dê dois cliques em `artifacts\PinceLab.exe`. A janela inicia com uma folha branca de 1600 × 1200 px. Se a bancada antiga estiver aberta, feche essa janela e use o atalho novamente. O executável requer WebView2 e WebGL2.
 
@@ -12,6 +12,19 @@ Abra o atalho **PinceLab** da Área de Trabalho ou dê dois cliques em `artifact
 4. Salve o projeto em `.pincelab` para manter as camadas separadas. Para exportar apenas seu desenho, oculte a referência antes da exportação.
 
 É possível importar PNG, JPG, WebP, GIF, BMP, ICO, SVG, AVIF, TIFF e outros [formatos de imagem](docs/FILE_FORMAT.md). A importação cria uma cópia em pixels e preserva o arquivo original. Para editar todas as camadas de um projeto, use **Arquivo > Abrir projeto**.
+
+### Zoom e rotação com a caneta
+
+Posicione o cursor sobre o desenho com a ponta perto da mesa, sem encostar. Cada clique atua uma vez. O ponto sob o cursor permanece no lugar. Para centralizar a folha e zerar o ângulo, use Ctrl+0.
+
+| Sinal do botão no driver | Clique | Ctrl + clique | Tecla alternativa |
+| --- | --- | --- | --- |
+| Meio ou Avançar | Aproximar | Girar a vista 15° à direita | F8 |
+| Direito ou Voltar | Afastar | Girar a vista 15° à esquerda | F7 |
+
+Se os botões estiverem trocados, use **Ajuda > Atalhos de teclado e caneta > Inverter botões**. A preferência é local e também vale para cliques equivalentes do mouse na área de desenho. A roda amplia e reduz. Ctrl + roda gira a vista.
+
+Se o driver enviar outro comando, como clique duplo, configure um perfil do PinceLab no programa da mesa com **F8 no botão de cima** e **F7 no de baixo**. Ctrl+F8 e Ctrl+F7 giram a vista. A opção de inversão não altera as teclas nem a roda. A ponta de borracha continua apagando. Durante um traço, levante a ponta antes de usar os atalhos da caneta.
 
 ### Ferramentas e atalhos
 

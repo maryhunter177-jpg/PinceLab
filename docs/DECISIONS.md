@@ -27,3 +27,9 @@
 - Arquivo local, imagem colada e arquivo solto sobre o editor usam a mesma prévia. O comando de importação trabalha sobre uma cópia. A camada de desenho vem selecionada por padrão para proteger o original durante o traçado.
 - A leitura usa WebView2, leitores locais em worker e, quando necessário, codecs já instalados no Windows. O comando nativo recebe bytes, sem acesso a caminhos arbitrários. Não há busca de imagens pela rede nem dependência de um conversor externo.
 - A prévia é reduzida. A confirmação usa a resolução original, com média ponderada por área na redução e interpolação bilinear na ampliação. As cores são ponderadas pelo alfa para evitar contornos de pixels transparentes. Os limites são verificados antes de inserir as camadas em uma única revisão.
+
+## Navegação com caneta 0.2.2 · 28/12/2026
+
+- O driver define quais eventos representam os botões físicos. A área do editor aceita os sinais de caneta e mouse equivalentes a Meio/Avançar e Direito/Voltar. É possível inverter os dois grupos localmente. F8 e F7 fornecem uma alternativa configurável no perfil da mesa quando o sistema intercepta cliques ou envia outro comando.
+- Cada pressão lateral aciona uma etapa, inclusive em amostras agrupadas. O gesto iniciado como navegação permanece assim até a liberação. O desenho em andamento tem prioridade. O diagnóstico continua recebendo as amostras originais.
+- A transformação da vista mantém o ponto sob o cursor e usa os passos da barra superior. Ctrl ativa a rotação de 15° também na roda. Nenhuma dessas operações modifica o documento ou o histórico.

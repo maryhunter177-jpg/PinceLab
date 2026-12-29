@@ -2,6 +2,14 @@
 
 Leia a especificação integral antes de iniciar cada tarefa. A solicitação posterior de 28/12 pede integrar agora o estúdio, testar e substituir a versão local. A validação desta entrega usa os requisitos do pedido atualizado e não depende de publicação.
 
+## Botões da caneta 0.2.2 · entregue localmente em 28/12/2026
+
+Os dois botões laterais controlam o zoom e, com Ctrl, giram a vista em passos de 15°. A área de desenho reconhece cliques compatíveis de mouse. A inversão de botões fica em Ajuda > Atalhos de teclado e caneta. F8 e F7 servem para drivers configurados com teclas.
+
+- Passaram `pnpm check` (147 testes TypeScript, 10 Rust e 23 Playwright), `npm run build`, `pnpm tauri build` e a verificação do HTML offline. Com eventos simulados foram verificados a posição sob a ponta na vista espelhada, a ausência de traços acidentais, o histórico, a persistência da inversão e o desenho após os cliques.
+- Executável em `artifacts/PinceLab.exe` conferido por versão e SHA-256. O atalho da Área de Trabalho aponta para esse arquivo. A sessão anterior permaneceu em execução. Nenhuma janela nativa foi iniciada ou fechada durante a atualização.
+- PENDENTE-MANUAL para os sinais reais de cada driver e a posição física dos botões. Ver B1 e B2 em [testes manuais](MANUAL_TESTS.md).
+
 ## Importação 0.2.1 · entregue localmente em 28/12/2026
 
 O estúdio aceita arquivos de imagem por Ctrl+I, colagem e arrastar e soltar. A prévia ajusta escala proporcional, posição e opacidade. A confirmação cria a referência e, por padrão, seleciona uma camada de desenho separada. Veja os [formatos e limites](FILE_FORMAT.md).

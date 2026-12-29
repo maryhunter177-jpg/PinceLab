@@ -65,6 +65,11 @@ Execute I1 a I4 em ambientes de teste independentes de **Windows 10 x64** e **Wi
 | I3 · PENDENTE-MANUAL | Guarde o hash de um registro exportado. Feche o aplicativo, instale uma versão posterior sobre a anterior e abra PinceLab pelo menu Iniciar. Verifique as associações de `.pincelab` e `.nanquim` em Aplicativos padrão. | A versão nova abre, o registro conserva o hash e as associações estão disponíveis. A abertura do conteúdo do projeto é verificada em A1. |
 | I4 · PENDENTE-MANUAL | Desinstale pelo painel de aplicativos do Windows. Confira a lista de aplicativos, os atalhos, a associação e o arquivo exportado. | O programa e seus atalhos são removidos. A associação não aponta para um executável ausente. Os arquivos do usuário permanecem intactos. |
 
+## Atalhos da caneta
+
+- **B1 · PENDENTE-MANUAL.** Na mesa física, aproxime a ponta de uma marca fora do centro da folha. Sem encostar, pressione cada botão e mantenha-o por dois segundos. Espere um único passo de zoom por pressão. Repita com Ctrl e confira 15° em cada direção, com a marca sob a ponta e o histórico intacto. Desenhe, teste a borracha e repita com a vista espelhada.
+- **B2 · PENDENTE-MANUAL.** Confira os sinais em Ajuda > Diagnóstico da caneta. Teste a preferência Inverter botões após reiniciar. Em um perfil de teste da mesa, atribua F8 e F7 aos botões e confira as combinações com Ctrl. Repita com Windows Ink desligado quando o driver permitir.
+
 ## Importação pelo Windows
 
 - **R1 · PENDENTE-MANUAL.** Arraste uma imagem de teste do Explorador para o estúdio. Reduza a escala, ajuste a opacidade e importe com a camada de desenho marcada. Desenhe e oculte a referência. Apenas o traço novo deve permanecer visível. Repita colando uma imagem copiada de outro aplicativo.

@@ -3,6 +3,7 @@
 mod commands;
 mod decode;
 mod files;
+mod pen;
 
 use tauri::Manager;
 
@@ -11,6 +12,7 @@ fn main() {
         .setup(|app| {
             let window = app.get_webview_window("main").ok_or("WINDOW_MISSING")?;
             window.set_title(&app.package_info().name)?;
+            pen::attach(&window);
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![

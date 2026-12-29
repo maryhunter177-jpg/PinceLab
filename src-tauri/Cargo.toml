@@ -1,6 +1,6 @@
 [package]
 name = "pincelab"
-version = "0.2.2"
+version = "0.2.3"
 edition = "2021"
 publish = false
 
@@ -13,7 +13,7 @@ serde_json = { version = "1", features = ["raw_value"] }
 tempfile = "3"
 percent-encoding = "2"
 windows = { version = "0.62.2", features = ["Win32_Graphics_Imaging", "Win32_System_Com"] }
-windows-sys = { version = "0.101", features = ["Win32_Foundation", "Win32_UI_Controls_Dialogs"] }
+windows-sys = { version = "0.101", features = ["Win32_Foundation", "Win32_UI_Controls_Dialogs", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging", "Win32_Graphics_Gdi"] }
 
 [profile.release]
 strip = true

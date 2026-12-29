@@ -91,18 +91,23 @@ test('a lista rola enquanto o ponteiro fica na borda e soltar fora descarta o ar
   page,
 }) => {
   const rows = page.getByTestId('layer-row')
-  for (let count = 2; count <= 10; count++) {
+  for (let count = 2; count <= 14; count++) {
     await page.getByTestId('layer-vector').click()
     await expect(rows).toHaveCount(count)
   }
   const before = await order(page)
   const panel = page.locator('.layerList')
+  const maxScroll = await panel.evaluate((list) => list.scrollHeight - list.clientHeight)
+  expect(maxScroll).toBeGreaterThan(60)
+  await expect.poll(() => panel.evaluate((list) => list.scrollTop)).toBe(0)
   const box = (await panel.boundingBox())!
   const start = await point(rows.first())
   await page.mouse.move(start.x, start.y)
   await page.mouse.down()
   await page.mouse.move(start.x, box.y + box.height - 4)
-  await expect.poll(() => panel.evaluate((list) => list.scrollTop)).toBeGreaterThan(60)
+  await expect.poll(() => panel.evaluate((list) => list.scrollTop)).toBe(maxScroll)
+  await page.mouse.move(start.x, box.y + 4)
+  await expect.poll(() => panel.evaluate((list) => list.scrollTop)).toBe(0)
   await page.mouse.move(box.x + box.width + 60, start.y)
   await page.mouse.up()
   await expect(page.locator('.layerDrop')).toHaveCount(0)

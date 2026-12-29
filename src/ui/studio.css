@@ -538,8 +538,13 @@ body,
     cursor: grabbing;
   }
   .layerRow .command {
-    margin-inline: 3px;
+    margin-inline: 1px;
     width: 26px;
+  }
+  .layerRow .rename {
+    margin-inline: 4px;
+    border-color: var(--accent);
+    height: 30px;
   }
   .layerRow .command:last-child {
     color: var(--muted);

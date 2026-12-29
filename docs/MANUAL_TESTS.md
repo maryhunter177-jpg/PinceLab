@@ -8,6 +8,12 @@ Registre data, versão do aplicativo, commit, origem e SHA-256 do instalador, ve
 
 Use desenhos de teste. Os registros podem conter coordenadas e horários que permitem reconstruir gestos. Guarde os arquivos localmente e revise o conteúdo antes de compartilhá-los.
 
+## A3 · Renomear com a caneta · 0.2.12
+
+1. Em um documento de teste com duas camadas, toque com a ponta da caneta no lápis da linha que não está selecionada. Confira se o nome fica selecionado para digitação.
+2. Digite um nome, toque fora e verifique se apenas o nome daquela linha mudou. Repita e pressione Esc para cancelar.
+3. Arraste a linha pelo nome, confirme a reordenação e confira se ainda consegue desenhar na camada selecionada.
+
 ## A2 · Desenhos de outros programas · 0.2.11
 
 1. Em Ctrl+O, escolha um SAI ou SAI2. Cancele a orientação e confirme que o projeto permanece intacto. Repita e escolha uma cópia PSD de 8 bits exportada pelo PaintTool SAI.

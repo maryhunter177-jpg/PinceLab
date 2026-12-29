@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 
 test.use({ headless: true, viewport: { width: 1440, height: 1024 } })
@@ -85,6 +86,56 @@ test('arraste com caneta, cancelamento e edição do nome não interferem na sel
   await rows.first().getByLabel('Visibilidade').click()
   await expect(rows.last()).toHaveClass(/chosen/)
   expect(await order(page)).toEqual([bottom, top])
+})
+
+test('lápis, F2 e menu renomeiam só a camada escolhida e preservam a seleção', async ({ page }) => {
+  const rows = page.getByTestId('layer-row')
+  const input = page.getByTestId('layer-name-input')
+  await page.getByTestId('layer-raster').click()
+  await expect(rows).toHaveCount(2)
+  const before = await order(page)
+  await rows.last().getByTestId('layer-rename').click()
+  await expect(input).toBeFocused()
+  expect(
+    await input.evaluate(
+      (el: HTMLInputElement) => el.selectionEnd === el.value.length && el.selectionStart === 0,
+    ),
+  ).toBe(true)
+  await page.keyboard.insertText('  Esboço  ')
+  await page.keyboard.press('Enter')
+  await expect(rows.last()).toContainText('Esboço')
+  await expect(rows.first()).toHaveClass(/chosen/)
+  await page.keyboard.press('F2')
+  await expect(input).toHaveValue('Camada raster 2')
+  await input.fill('Teste')
+  await page.keyboard.press('Escape')
+  await expect(rows.first()).toContainText('Camada raster 2')
+  await rows.first().locator('.layerName').click({ button: 'right' })
+  await input.fill('   ')
+  await page.keyboard.press('Enter')
+  await expect(page.getByTestId('history-entry')).toHaveCount(3)
+  await page.getByTestId('menu-layer').click()
+  await page.getByTestId('action-name').click()
+  await input.fill('Contorno')
+  await input.blur()
+  await expect(rows.first()).toContainText('Contorno')
+  await page.keyboard.press('Control+z')
+  await expect(rows.first()).toContainText('Camada raster 2')
+  await page.keyboard.press('Control+y')
+  await expect(rows.first()).toContainText('Contorno')
+  expect(await order(page)).toEqual(before)
+  const download = page.waitForEvent('download')
+  await page.keyboard.press('Control+s')
+  const saved = await download
+  const buffer = await readFile(await saved.path())
+  const choosing = page.waitForEvent('filechooser')
+  await page.keyboard.press('Control+o')
+  await (
+    await choosing
+  ).setFiles({ name: 'Camadas.pincelab', mimeType: 'application/json', buffer })
+  await expect(page.getByTestId('project-name')).toHaveText('Camadas')
+  await expect(rows.first()).toContainText('Contorno')
+  await expect(rows.last()).toContainText('Esboço')
 })
 
 test('a lista rola enquanto o ponteiro fica na borda e soltar fora descarta o arraste', async ({

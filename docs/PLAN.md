@@ -2,6 +2,12 @@
 
 Leia a especificação integral antes de iniciar cada tarefa. A solicitação posterior de 28/12 pede integrar agora o estúdio, testar e substituir a versão local. A validação desta entrega usa os requisitos do pedido atualizado e não depende de publicação.
 
+## Renomear camadas · 0.2.12 local · 29/12/2026
+
+- Clique no lápis da linha, dê duplo clique ou clique com o botão direito no nome. Para a camada ativa, use F2 ou **Camada > Renomear camada**. Enter ou um clique fora confirma. Esc cancela. Um campo vazio mantém o nome anterior.
+- Caneta física PENDENTE-MANUAL em [A3](MANUAL_TESTS.md).
+- Passaram `pnpm check` com 201 testes TypeScript, 14 Rust e 47 Playwright, e `pnpm tauri build` com instalador x64. Conferidos a edição de uma camada não selecionada, o cancelamento, o histórico e os nomes após salvar e reabrir. O executável em `artifacts` confere por SHA-256 com o build e é o destino do atalho. A 0.2.11 ficou em backup.
+
 ## Desenhos de outros programas · 0.2.11 local · 29/12/2026
 
 - Ctrl+O preserva camadas raster compatíveis de PSD e abre a composição de KRA e ORA. Ctrl+I usa a imagem combinada. A escolha de arquivos SAI e SAI2 apresenta instruções para abrir uma cópia exportada no programa de origem. A leitura direta desses dois formatos permanece indisponível.

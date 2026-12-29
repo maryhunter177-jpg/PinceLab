@@ -1,5 +1,7 @@
 # Decisões
 
+- Em 29/12/2026, a versão 0.2.12 mantém a edição do nome na própria lista de camadas. O lápis e o clique direito apontam para o identificador da linha, mesmo quando duas camadas têm o mesmo nome. F2 e **Camada > Renomear camada** atuam na seleção. Usar o comando de nome existente preserva o histórico e o formato de projeto. A numeração automática e os nomes já salvos permanecem como estavam.
+
 - Em 29/12/2026, a versão local 0.2.11 passou a abrir camadas raster simples de [PSD](https://www.adobe.com/devnet-apps/photoshop/fileformatashtml/) no worker. A leitura usa os limites de documento existentes e recorre à composição salva quando necessário. Ctrl+I continua trazendo uma única referência. Para SAI e SAI2, orientar a salvar uma cópia no programa de origem e permitir escolhê-la explicitamente. Nenhum conversor externo é executado. Para [Krita](https://docs.krita.org/en/general_concepts/file_formats/file_kra.html) e [OpenRaster](https://www.openraster.org/baseline/file-layout-spec.html), ler apenas o membro exato `mergedimage.png` em memória, com limites de tamanho e validação de integridade, sem extrair caminhos do ZIP.
 
 - Em 28/12/2026, o usuário confirmou **PinceLab** como nome do aplicativo. O nome de exibição vem de `productName`. Os pacotes usam `pincelab` e a identidade da versão local é `app.pincelab.desktop`. O instalador associa `.pincelab` e conserva `.nanquim` para compatibilidade. O identificador de esquema do log permanece estável. A cópia do briefing original é preservada.

@@ -126,6 +126,7 @@ export function Studio() {
     [grid, lines] = useState(false)
   const [diag, diagnose] = useState(false),
     [modal, dialog] = useState<Modal | null>(null),
+    [editingLayer, renameLayer] = useState(''),
     [busy, working] = useState(false)
   const [invertPen, setInvertPen] = useState(
     () => localStorage.getItem('pincelab.invertPen') === 'true',
@@ -516,6 +517,9 @@ export function Studio() {
       return
     }
     switch (key) {
+      case 'name':
+        renameLayer(doc.active)
+        break
       case 'importImage':
         imageInput.current?.click()
         break
@@ -617,6 +621,11 @@ export function Studio() {
         )
       )
         return
+      if (key === 'f2' && !e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey) {
+        e.preventDefault()
+        if (!e.repeat) act('name')
+        return
+      }
       if ((key === 'f7' || key === 'f8') && !e.altKey && !e.metaKey && !e.shiftKey) {
         e.preventDefault()
         if (!e.repeat) connection.current?.navigate(key === 'f8' ? 1 : -1, e.ctrlKey)
@@ -721,7 +730,7 @@ export function Studio() {
               swap={swap}
             />
             <Tools {...options} />
-            <Layers doc={doc} act={act} send={send} />
+            <Layers doc={doc} act={act} send={send} edit={editingLayer} setEdit={renameLayer} />
           </aside>
           <Workspace
             doc={doc}

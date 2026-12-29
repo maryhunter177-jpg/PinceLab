@@ -133,14 +133,17 @@ export function Layers({
   doc,
   send,
   act,
+  edit,
+  setEdit,
 }: {
   doc: StudioState
   send: Send
   act: (key: Action) => void
+  edit: string
+  setEdit: (id: string) => void
 }) {
   const { t } = useTranslation('studio')
   const item = doc.layers.find((l) => l.id === doc.active)
-  const [edit, setEdit] = useState('')
   const active = useRef<HTMLDivElement>(null)
   const { begin, preview, dragged } = useLayerDrag(doc, send)
   useEffect(() => {
@@ -220,7 +223,10 @@ export function Layers({
               <input
                 className="rename"
                 autoFocus
-                maxLength={100}
+                onFocus={(e) => e.currentTarget.select()}
+                maxLength={1024}
+                autoComplete="off"
+                data-testid="layer-name-input"
                 aria-label={t('name')}
                 defaultValue={l.name}
                 onBlur={(e) => {
@@ -229,6 +235,8 @@ export function Layers({
                   setEdit('')
                 }}
                 onKeyDown={(e) => {
+                  if (e.nativeEvent.isComposing) return
+                  if (e.key === 'Enter' || e.key === 'Escape') e.preventDefault()
                   if (e.key === 'Enter') e.currentTarget.blur()
                   if (e.key === 'Escape') {
                     e.currentTarget.value = l.name
@@ -249,6 +257,10 @@ export function Layers({
                   .filter(Boolean)
                   .join(' · ')}
                 onPointerDown={(e) => begin(e, l.id)}
+                onContextMenu={(e) => {
+                  e.preventDefault()
+                  if (!preview) setEdit(l.id)
+                }}
                 onClick={(e) => {
                   if (!dragged.current || e.detail === 0) send({ op: 'active', id: l.id })
                 }}
@@ -271,6 +283,9 @@ export function Layers({
                   </small>
                 </span>
               </button>
+            )}
+            {edit !== l.id && (
+              <Button label="name" id="layer-rename" onClick={() => setEdit(l.id)} />
             )}
             <Button
               label={l.locked ? 'unlock' : 'lock'}

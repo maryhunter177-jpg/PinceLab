@@ -39,7 +39,7 @@ export const menus = {
   ],
   edit: ['undo', 'redo', 'transform', 'deselect', 'deletePixels'],
   canvas: ['resize', 'resizeCanvas', 'cw', 'ccw', 'flipX', 'flipY', 'paper'],
-  layer: layers,
+  layer: ['name', ...layers],
   view: ['zoomIn', 'zoomOut', 'fit', 'mirror', 'grid', 'collapse'],
   help: ['shortcuts', 'diagnostic'],
 } as const
@@ -61,6 +61,7 @@ export const hotkeys: Partial<Record<Label, string>> = {
   pasteImage: 'Ctrl+V',
   save: 'Ctrl+S',
   saveAs: 'Ctrl+Shift+S',
+  name: 'F2',
   undo: 'Ctrl+Z',
   redo: 'Ctrl+Y',
   fit: 'Ctrl+0',

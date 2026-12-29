@@ -13,10 +13,10 @@
       {
         "label": "main",
         "title": "",
-        "width": 1280,
-        "height": 820,
-        "minWidth": 640,
-        "minHeight": 480,
+        "width": 1480,
+        "height": 960,
+        "minWidth": 800,
+        "minHeight": 540,
         "center": true,
         "preventOverflow": true,
         "dragDropEnabled": false,
@@ -34,7 +34,7 @@
     "targets": ["nsis"],
     "category": "GraphicsAndDesign",
     "icon": ["icons/icon.ico", "icons/icon.png"],
-    "fileAssociations": [{ "ext": ["pincelab", "nanquim"], "role": "Editor" }],
+    "fileAssociations": [{ "ext": ["pincelab"], "role": "Editor" }],
     "windows": {
       "webviewInstallMode": { "type": "downloadBootstrapper", "silent": true },
       "nsis": {

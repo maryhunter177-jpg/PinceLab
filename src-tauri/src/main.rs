@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod commands;
+mod files;
 
 use tauri::Manager;
 
@@ -11,7 +12,11 @@ fn main() {
             window.set_title(&app.package_info().name)?;
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![commands::export_log])
+        .invoke_handler(tauri::generate_handler![
+            commands::export_log,
+            files::open_project,
+            files::save_file
+        ])
         .run(tauri::generate_context!())
         .expect("STARTUP_FAILED");
 }

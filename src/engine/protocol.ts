@@ -21,5 +21,5 @@ export type MainMessage =
 export type WorkerMessage =
   | { v: 1; type: 'ready'; floatBuffer: boolean }
   /** Worker CPU time through GL submission, and timestamp of the last input sample. */
-  | { v: 1; type: 'frame'; ms: number; time: number }
+  | { v: 1; type: 'frame'; ms: number; time: number; samples: number }
   | { v: 1; type: 'error'; code: string }

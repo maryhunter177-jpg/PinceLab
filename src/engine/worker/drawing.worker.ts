@@ -1,4 +1,4 @@
-import type { MainMessage, SurfaceSize, WorkerMessage } from '../protocol'
+import { SAMPLE_STRIDE, type MainMessage, type SurfaceSize, type WorkerMessage } from '../protocol'
 import { StrokeJournal } from './journal'
 import { InkSurface } from './surface'
 
@@ -63,7 +63,13 @@ self.onmessage = ({ data }: MessageEvent<MainMessage>) => {
         if (update.replay) surface.replay(journal.batches())
         else if (update.batch) surface.append(update.batch)
         if (update.time !== undefined) {
-          send({ v: 1, type: 'frame', ms: performance.now() - start, time: update.time })
+          send({
+            v: 1,
+            type: 'frame',
+            ms: performance.now() - start,
+            time: update.time,
+            samples: data.points.byteLength / (SAMPLE_STRIDE * Float64Array.BYTES_PER_ELEMENT),
+          })
         }
         break
       }
